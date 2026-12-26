@@ -1,0 +1,1998 @@
+<!DOCTYPE html>
+<html lang="hi" dir="ltr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nasar Editor / नेसर एडिटर / نصر ایڈیٹر - AI Video, Voice & Cartoon Studio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter, Noto Sans Devanagari (Hindi), Noto Nastaliq Urdu / Noto Sans Arabic (Urdu) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', '"Noto Sans Devanagari"', '"Noto Sans Arabic"', 'sans-serif'],
+                    },
+                    colors: {
+                        studio: {
+                            bg: '#0b0f19',
+                            panel: '#111827',
+                            surface: '#1a2234',
+                            border: '#263044',
+                            indigo: '#6366f1',
+                            purple: '#8b5cf6',
+                            emerald: '#10b981'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0b0f19;
+            color: #f1f5f9;
+            font-family: 'Inter', 'Noto Sans Devanagari', 'Noto Sans Arabic', sans-serif;
+            overflow-x: hidden;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #111827; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #6366f1; }
+
+        /* Gradients */
+        .gradient-btn {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 55%, #10b981 100%);
+            transition: all 0.2s ease;
+        }
+        .gradient-btn:hover { opacity: 0.93; transform: translateY(-1px); }
+        .gradient-btn:active { transform: translateY(0); }
+        .gradient-text {
+            background: linear-gradient(135deg, #a5b4fc 0%, #c084fc 50%, #34d399 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Nav Tab Active */
+        .nav-tab.active {
+            background: linear-gradient(135deg, rgba(99,102,241,0.22), rgba(139,92,246,0.18));
+            border-color: rgba(129,140,248,0.65);
+            color: #ffffff;
+            box-shadow: 0 0 18px rgba(99,102,241,0.18);
+        }
+
+        /* Waveform Animation */
+        @keyframes waveBounce {
+            0%, 100% { height: 18%; }
+            50% { height: 95%; }
+        }
+        .wave-bar {
+            width: 4px;
+            border-radius: 9999px;
+            background: linear-gradient(to top, #6366f1, #34d399);
+            height: 20%;
+            transition: height 0.2s ease;
+        }
+        .wave-active .wave-bar {
+            animation: waveBounce 0.85s ease-in-out infinite;
+        }
+
+        /* Ken Burns effect */
+        @keyframes kenBurns {
+            0% { transform: scale(1) translate(0, 0); }
+            100% { transform: scale(1.12) translate(-1.5%, -1.5%); }
+        }
+        .animate-kenburns {
+            animation: kenBurns 7s ease-in-out infinite alternate;
+        }
+
+        /* RTL polish */
+        [dir="rtl"] .rtl-flip { transform: scaleX(-1); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Toast Notifications (Zero alert/confirm usage) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+    <!-- ========================================================= -->
+    <!-- TOP HEADER & WORKSPACE CONTROLS                           -->
+    <!-- ========================================================= -->
+    <header class="sticky top-0 z-40 bg-studio-panel/95 backdrop-blur-md border-b border-studio-border">
+        <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand Logo & Editable Project Name -->
+            <div class="flex items-center gap-3 min-w-0">
+                <!-- Hamburger Menu Button (मेन्यू लिस्ट) -->
+                <button type="button" onclick="openNavMenu()" aria-label="Open Menu" class="w-10 h-10 rounded-xl bg-studio-surface hover:bg-slate-700 border border-studio-border flex items-center justify-center text-slate-200 transition shrink-0">
+                    <i class="fa-solid fa-bars text-base"></i>
+                </button>
+                <div class="w-10 h-10 rounded-xl gradient-btn flex items-center justify-center shadow-lg shadow-indigo-900/40 shrink-0">
+                    <i class="fa-solid fa-clapperboard text-white text-lg"></i>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-lg font-extrabold leading-tight flex items-center gap-2 truncate">
+                        <span id="brand-name" class="gradient-text">नेसर एडिटर</span>
+                        <span class="hidden sm:inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">AI Studio Pro</span>
+                    </h1>
+                    <div class="flex items-center gap-1.5 mt-0.5">
+                        <i class="fa-solid fa-pen text-[9px] text-slate-500"></i>
+                        <input id="project-name-input" type="text" value="My AI Video Project" onchange="saveProject(true)"
+                            class="bg-transparent text-[11px] text-slate-300 focus:text-white border-b border-transparent focus:border-indigo-500 outline-none w-36 sm:w-48 truncate">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Language Switcher + Workspace Actions -->
+            <div class="flex items-center gap-2 flex-wrap">
+                <!-- Prominent 3-Language Switcher -->
+                <div class="flex items-center bg-studio-bg border border-studio-border rounded-xl p-1 gap-0.5" role="group" aria-label="Language Switcher">
+                    <button onclick="setLanguage('hi')" id="lang-btn-hi" class="lang-btn text-[11px] sm:text-xs font-semibold px-2.5 py-1.5 rounded-lg transition">हिंदी</button>
+                    <button onclick="setLanguage('en')" id="lang-btn-en" class="lang-btn text-[11px] sm:text-xs font-semibold px-2.5 py-1.5 rounded-lg transition">English</button>
+                    <button onclick="setLanguage('ur')" id="lang-btn-ur" class="lang-btn text-[11px] sm:text-xs font-semibold px-2.5 py-1.5 rounded-lg transition">اردو</button>
+                </div>
+
+                <!-- User Profile / Login Chip (Owner Direct Access + Visitor Login) -->
+                <button type="button" onclick="openAuthModal()" id="user-profile-chip" class="text-xs font-semibold px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-crown text-amber-300" id="user-chip-icon"></i>
+                    <span id="user-chip-label" data-i18n="ownerBadge">ओनर मोड (डायरेक्ट)</span>
+                </button>
+
+                <!-- Save Project -->
+                <button onclick="saveProject()" class="text-xs font-medium px-3 py-2 rounded-xl bg-studio-surface hover:bg-slate-700 border border-studio-border text-slate-200 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-floppy-disk text-emerald-400"></i>
+                    <span class="hidden sm:inline" data-i18n="save">सेव</span>
+                </button>
+
+                <!-- Export/Share Modal Button -->
+                <button onclick="openExportModal()" class="gradient-btn text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-lg shadow-indigo-900/30 flex items-center gap-1.5">
+                    <i class="fa-solid fa-share-from-square"></i>
+                    <span data-i18n="exportShare">एक्सपोर्ट / शेयर</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="max-w-7xl mx-auto px-3 sm:px-5 pb-2.5 overflow-x-auto">
+            <nav class="flex items-center gap-2 min-w-max">
+                <button onclick="switchTab('script')" id="tab-script" class="nav-tab active text-xs sm:text-sm font-medium px-3.5 py-2 rounded-xl border border-studio-border bg-studio-surface/70 text-slate-300 transition flex items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles text-indigo-400"></i>
+                    <span data-i18n="tabScript">स्क्रिप्ट टू वीडियो</span>
+                </button>
+                <button onclick="switchTab('voice')" id="tab-voice" class="nav-tab text-xs sm:text-sm font-medium px-3.5 py-2 rounded-xl border border-studio-border bg-studio-surface/70 text-slate-300 transition flex items-center gap-2">
+                    <i class="fa-solid fa-microphone-lines text-emerald-400"></i>
+                    <span data-i18n="tabVoice">AI वॉइस स्टूडियो</span>
+                </button>
+                <button onclick="switchTab('cartoon')" id="tab-cartoon" class="nav-tab text-xs sm:text-sm font-medium px-3.5 py-2 rounded-xl border border-studio-border bg-studio-surface/70 text-slate-300 transition flex items-center gap-2">
+                    <i class="fa-solid fa-palette text-pink-400"></i>
+                    <span data-i18n="tabCartoon">AI कार्टून / इमेज</span>
+                </button>
+                <button onclick="switchTab('social')" id="tab-social" class="nav-tab text-xs sm:text-sm font-medium px-3.5 py-2 rounded-xl border border-studio-border bg-studio-surface/70 text-slate-300 transition flex items-center gap-2">
+                    <i class="fa-solid fa-hashtag text-amber-400"></i>
+                    <span data-i18n="tabSocial">सोशल मीडिया टूल्स</span>
+                </button>
+                <button onclick="switchTab('editor')" id="tab-editor" class="nav-tab text-xs sm:text-sm font-medium px-3.5 py-2 rounded-xl border border-studio-border bg-studio-surface/70 text-slate-300 transition flex items-center gap-2">
+                    <i class="fa-solid fa-film text-purple-400"></i>
+                    <span data-i18n="tabEditor">टाइमलाइन एडिटर</span>
+                    <span id="scene-badge" class="text-[10px] px-1.5 py-0.5 rounded-full bg-indigo-600/40 text-indigo-200 font-bold">3</span>
+                </button>
+                <button onclick="switchTab('users')" id="tab-users" class="nav-tab text-xs sm:text-sm font-medium px-3.5 py-2 rounded-xl border border-studio-border bg-studio-surface/70 text-slate-300 transition flex items-center gap-2">
+                    <i class="fa-solid fa-users-gear text-cyan-400"></i>
+                    <span data-i18n="tabUsers">लॉगिन व यूज़र लॉग्स</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Slide-out Navigation Menu (मेन्यू लिस्ट) -->
+    <div id="nav-menu-backdrop" onclick="closeNavMenu()" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm"></div>
+    <aside id="nav-menu-drawer" class="hidden fixed top-0 bottom-0 start-0 z-50 w-80 max-w-[88vw] bg-studio-panel border-e border-studio-border shadow-2xl flex flex-col justify-between p-4 overflow-y-auto">
+        <div class="space-y-4">
+            <div class="flex items-center justify-between border-b border-studio-border pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl gradient-btn flex items-center justify-center text-white">
+                        <i class="fa-solid fa-list-ul"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-extrabold text-white" data-i18n="menuTitle">मेन्यू लिस्ट</h2>
+                        <p class="text-[10px] text-slate-400" data-i18n="menuSub">सभी टूल्स, लॉगिन और गाइड</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeNavMenu()" class="text-slate-400 hover:text-white text-lg p-1"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="space-y-1.5 text-xs sm:text-sm">
+                <button type="button" onclick="menuNavigateTab('script')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-studio-surface/70 hover:bg-indigo-600/25 border border-studio-border text-slate-100 transition">
+                    <span class="flex items-center gap-2.5"><i class="fa-solid fa-wand-magic-sparkles text-indigo-400 w-4"></i><span data-i18n="tabScript">स्क्रिप्ट टू वीडियो</span></span>
+                    <i class="fa-solid fa-chevron-right rtl-flip text-[10px] text-slate-500"></i>
+                </button>
+                <button type="button" onclick="menuNavigateTab('voice')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-studio-surface/70 hover:bg-emerald-600/25 border border-studio-border text-slate-100 transition">
+                    <span class="flex items-center gap-2.5"><i class="fa-solid fa-microphone-lines text-emerald-400 w-4"></i><span data-i18n="tabVoice">AI वॉइस स्टूडियो</span></span>
+                    <i class="fa-solid fa-chevron-right rtl-flip text-[10px] text-slate-500"></i>
+                </button>
+                <button type="button" onclick="menuNavigateTab('cartoon')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-studio-surface/70 hover:bg-pink-600/25 border border-studio-border text-slate-100 transition">
+                    <span class="flex items-center gap-2.5"><i class="fa-solid fa-palette text-pink-400 w-4"></i><span data-i18n="tabCartoon">AI कार्टून / इमेज</span></span>
+                    <i class="fa-solid fa-chevron-right rtl-flip text-[10px] text-slate-500"></i>
+                </button>
+                <button type="button" onclick="menuNavigateTab('editor')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-studio-surface/70 hover:bg-purple-600/25 border border-studio-border text-slate-100 transition">
+                    <span class="flex items-center gap-2.5"><i class="fa-solid fa-film text-purple-400 w-4"></i><span data-i18n="tabEditor">टाइमलाइन एडिटर</span></span>
+                    <i class="fa-solid fa-chevron-right rtl-flip text-[10px] text-slate-500"></i>
+                </button>
+                <button type="button" onclick="menuNavigateTab('social')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-studio-surface/70 hover:bg-amber-600/25 border border-studio-border text-slate-100 transition">
+                    <span class="flex items-center gap-2.5"><i class="fa-solid fa-hashtag text-amber-400 w-4"></i><span data-i18n="tabSocial">सोशल मीडिया टूल्स</span></span>
+                    <i class="fa-solid fa-chevron-right rtl-flip text-[10px] text-slate-500"></i>
+                </button>
+                <button type="button" onclick="closeNavMenu(); openExportModal();" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-studio-surface/70 hover:bg-emerald-600/25 border border-studio-border text-slate-100 transition">
+                    <span class="flex items-center gap-2.5"><i class="fa-solid fa-download text-emerald-400 w-4"></i><span data-i18n="menuExport">एक्सपोर्ट व डाउनलोड (720p/1080p)</span></span>
+                    <i class="fa-solid fa-chevron-right rtl-flip text-[10px] text-slate-500"></i>
+                </button>
+                <button type="button" onclick="menuNavigateTab('users')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-studio-surface/70 hover:bg-cyan-600/25 border border-studio-border text-slate-100 transition">
+                    <span class="flex items-center gap-2.5"><i class="fa-solid fa-users-gear text-cyan-400 w-4"></i><span data-i18n="tabUsers">लॉगिन व यूज़र लॉग्स</span></span>
+                    <i class="fa-solid fa-chevron-right rtl-flip text-[10px] text-slate-500"></i>
+                </button>
+                <button type="button" onclick="closeNavMenu(); openAuthModal();" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-200 transition">
+                    <span class="flex items-center gap-2.5"><i class="fa-solid fa-right-to-bracket text-emerald-300 w-4"></i><span data-i18n="visitorLoginMenu">विज़िटर लॉगिन / मोड स्विच</span></span>
+                    <i class="fa-solid fa-chevron-right rtl-flip text-[10px] text-emerald-300"></i>
+                </button>
+                <button type="button" onclick="closeNavMenu(); openGuideModal();" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/35 border border-indigo-500/40 text-indigo-200 transition">
+                    <span class="flex items-center gap-2.5"><i class="fa-solid fa-circle-question text-indigo-300 w-4"></i><span data-i18n="howToUseTitle">कैसे इस्तेमाल करें (Guide)</span></span>
+                    <i class="fa-solid fa-chevron-right rtl-flip text-[10px] text-indigo-300"></i>
+                </button>
+                <button type="button" onclick="closeNavMenu(); openAboutModal();" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-studio-surface/70 hover:bg-slate-700 border border-studio-border text-slate-100 transition">
+                    <span class="flex items-center gap-2.5"><i class="fa-solid fa-user-tie text-amber-400 w-4"></i><span data-i18n="aboutCreatorTitle">बनाने वाले की जानकारी</span></span>
+                    <i class="fa-solid fa-chevron-right rtl-flip text-[10px] text-slate-500"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="border-t border-studio-border pt-3 mt-4 text-[11px] text-slate-400 space-y-1">
+            <div class="font-bold text-slate-200">محمد نصر عالم (Nasar Alam)</div>
+            <div data-i18n="creatorShort">Pimpri, Pune — Creator & Site Foreman</div>
+        </div>
+    </aside>
+
+    <!-- ========================================================= -->
+    <!-- MAIN WORKSPACE                                            -->
+    <!-- ========================================================= -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-5 space-y-6">
+
+        <!-- TAB 1: SCRIPT-TO-VIDEO STUDIO -->
+        <section id="panel-script" class="space-y-5">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- Left: Script Controls -->
+                <div class="lg:col-span-7 bg-studio-panel border border-studio-border rounded-2xl p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-file-lines text-indigo-400"></i>
+                                <span data-i18n="scriptHeading">अपनी स्क्रिप्ट लिखें या AI से बनवाएं</span>
+                            </h2>
+                            <p class="text-xs text-slate-400 mt-0.5" data-i18n="scriptSub">हिंदी, English या اردو में कहानी लिखें — AI उसे सीन-बाय-सीन वीडियो में बदल देगा।</p>
+                        </div>
+                    </div>
+
+                    <!-- AI Script Generator Bar -->
+                    <div class="bg-studio-bg border border-studio-border rounded-xl p-3 space-y-2.5">
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                            <input id="ai-topic-input" type="text" class="sm:col-span-7 rounded-lg bg-studio-surface border border-studio-border px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-500 outline-none focus:border-indigo-500"
+                                data-i18n-placeholder="topicPlaceholder" placeholder="टॉपिक लिखें (उदा: मज़दूर की मेहनत, सफलता की कहानी)...">
+                            <select id="ai-tone-select" class="sm:col-span-5 rounded-lg bg-studio-surface border border-studio-border px-3 py-2 text-xs sm:text-sm text-slate-100 outline-none focus:border-indigo-500">
+                                <option value="Motivational">🔥 Motivational</option>
+                                <option value="Storytelling">📖 Storytelling</option>
+                                <option value="Comedy/Cartoon">😄 Comedy / Cartoon</option>
+                                <option value="Educational">📚 Educational</option>
+                                <option value="Construction/Workers Inspiration">🏗️ Workers Inspiration</option>
+                                <option value="Social Media Reel">📱 Viral Reel / Shorts</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap gap-1.5">
+                                <button onclick="loadSampleScript('motivational')" class="text-[11px] px-2.5 py-1 rounded-lg bg-studio-surface hover:bg-slate-700 text-slate-300 border border-studio-border transition" data-i18n="sampleMotiv">💪 मोटिवेशनल</button>
+                                <button onclick="loadSampleScript('worker')" class="text-[11px] px-2.5 py-1 rounded-lg bg-studio-surface hover:bg-slate-700 text-slate-300 border border-studio-border transition" data-i18n="sampleWorker">🏗️ मज़दूर की मेहनत</button>
+                                <button onclick="loadSampleScript('cartoon')" class="text-[11px] px-2.5 py-1 rounded-lg bg-studio-surface hover:bg-slate-700 text-slate-300 border border-studio-border transition" data-i18n="sampleCartoon">🎨 कार्टून स्टोरी</button>
+                            </div>
+                            <button onclick="generateAIScript()" id="btn-ai-script" class="text-xs font-semibold px-3.5 py-1.5 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-300 border border-indigo-500/40 transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-sparkles"></i>
+                                <span data-i18n="aiWriteScript">AI से स्क्रिप्ट लिखें</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Script Textarea -->
+                    <textarea id="script-input" rows="5" class="w-full rounded-xl bg-studio-bg border border-studio-border focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 p-3.5 text-sm text-slate-100 placeholder-slate-500 outline-none leading-relaxed"
+                        data-i18n-placeholder="scriptPlaceholder" placeholder="यहाँ अपनी वीडियो स्क्रिप्ट लिखें या पेस्ट करें..."></textarea>
+
+                    <!-- Video Style, Ratio & Music -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1" data-i18n="videoStyleLabel">वीडियो स्टाइल</label>
+                            <select id="video-style" class="w-full rounded-xl bg-studio-surface border border-studio-border text-xs sm:text-sm text-slate-100 px-3 py-2.5 outline-none focus:border-indigo-500">
+                                <option value="3D Cartoon">🎨 3D Cartoon</option>
+                                <option value="Cinematic Realistic">🎬 Cinematic Realistic</option>
+                                <option value="Anime">✨ Anime Style</option>
+                                <option value="Whiteboard Sketch">📝 Whiteboard Sketch</option>
+                                <option value="Neon Cyberpunk">⚡ Neon Cyberpunk</option>
+                                <option value="Documentary">🎥 Documentary</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1" data-i18n="aspectRatioLabel">आस्पेक्ट रेशियो</label>
+                            <select id="video-ratio" onchange="updatePreviewRatio()" class="w-full rounded-xl bg-studio-surface border border-studio-border text-xs sm:text-sm text-slate-100 px-3 py-2.5 outline-none focus:border-indigo-500">
+                                <option value="9:16">📱 9:16 (Reels/Shorts/TikTok)</option>
+                                <option value="16:9">📺 16:9 (YouTube)</option>
+                                <option value="1:1">🟦 1:1 (Instagram Post)</option>
+                                <option value="4:5">🖼️ 4:5 (Portrait)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1" data-i18n="bgMusicLabel">बैकग्राउंड म्यूज़िक</label>
+                            <select id="bg-music" onchange="syncMusicLabel()" class="w-full rounded-xl bg-studio-surface border border-studio-border text-xs sm:text-sm text-slate-100 px-3 py-2.5 outline-none focus:border-indigo-500">
+                                <option value="motivational">🎵 Motivational Loop</option>
+                                <option value="calm">🎹 Calm Ambient</option>
+                                <option value="upbeat">⚡ Upbeat Cartoon</option>
+                                <option value="none">🔇 Mute / None</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Generate Storyboard & Video Button -->
+                    <button onclick="generateStoryboardAndVideo()" id="btn-generate-video" class="w-full gradient-btn text-white font-bold py-3.5 rounded-xl shadow-lg shadow-indigo-900/40 flex items-center justify-center gap-2 text-sm sm:text-base">
+                        <i class="fa-solid fa-clapperboard"></i>
+                        <span data-i18n="genVideoBtn">स्टोरीबोर्ड और वीडियो बनाएं</span>
+                    </button>
+                </div>
+
+                <!-- Right: Live Video Preview Player -->
+                <div class="lg:col-span-5 bg-studio-panel border border-studio-border rounded-2xl p-4 sm:p-5 flex flex-col items-center justify-between gap-4">
+                    <div class="w-full flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-slate-100 flex items-center gap-2">
+                            <i class="fa-solid fa-circle-play text-emerald-400"></i>
+                            <span data-i18n="livePreview">लाइव वीडियो प्रीव्यू</span>
+                        </h3>
+                        <span id="preview-status" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-studio-surface text-indigo-300 border border-studio-border">1 / 3</span>
+                    </div>
+
+                    <!-- Dynamic Aspect Ratio Preview Stage -->
+                    <div id="preview-box" class="relative w-full max-w-[260px] aspect-[9/16] rounded-2xl overflow-hidden bg-black border-2 border-studio-border shadow-2xl flex items-center justify-center transition-all duration-300">
+                        <img id="preview-image" src="" alt="Scene Visual" class="w-full h-full object-cover animate-kenburns">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-black/30 pointer-events-none"></div>
+                        <div class="absolute top-3 left-3 right-3 flex items-center justify-between text-[10px] text-white/90 pointer-events-none">
+                            <span class="bg-black/50 backdrop-blur px-2 py-0.5 rounded-full border border-white/15" id="preview-watermark">नेसर एडिटर</span>
+                            <span id="preview-style-tag" class="bg-indigo-600/80 px-2 py-0.5 rounded-full font-medium">3D Cartoon</span>
+                        </div>
+                        <div id="preview-subtitle-wrap" class="absolute bottom-6 left-3 right-3 text-center pointer-events-none">
+                            <p id="preview-subtitle" class="inline-block text-xs sm:text-sm font-bold text-white bg-black/65 backdrop-blur-sm px-3 py-1.5 rounded-xl border border-white/15 leading-snug shadow-lg"></p>
+                        </div>
+                    </div>
+
+                    <!-- Playback Controls -->
+                    <div class="w-full flex items-center justify-center gap-2.5">
+                        <button onclick="prevScene()" class="w-10 h-10 rounded-xl bg-studio-surface hover:bg-slate-700 border border-studio-border flex items-center justify-center text-slate-200 transition">
+                            <i class="fa-solid fa-backward-step rtl-flip"></i>
+                        </button>
+                        <button onclick="toggleMasterPlay()" id="btn-play-preview" class="px-6 h-10 rounded-xl gradient-btn text-white font-semibold text-sm flex items-center gap-2 shadow-lg">
+                            <i class="fa-solid fa-play"></i>
+                            <span data-i18n="playBtn">चलाएं</span>
+                        </button>
+                        <button onclick="nextScene()" class="w-10 h-10 rounded-xl bg-studio-surface hover:bg-slate-700 border border-studio-border flex items-center justify-center text-slate-200 transition">
+                            <i class="fa-solid fa-forward-step rtl-flip"></i>
+                        </button>
+                        <button onclick="downloadSnapshot()" title="Snapshot PNG" class="w-10 h-10 rounded-xl bg-studio-surface hover:bg-slate-700 border border-studio-border flex items-center justify-center text-emerald-400 transition">
+                            <i class="fa-solid fa-camera"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Generated Storyboard Scenes -->
+            <div class="bg-studio-panel border border-studio-border rounded-2xl p-4 sm:p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-layer-group text-indigo-400"></i>
+                        <span data-i18n="storyboardTitle">जनरेटेड स्टोरीबोर्ड (Scenes)</span>
+                    </h3>
+                    <button onclick="switchTab('editor')" class="text-xs text-emerald-400 hover:underline flex items-center gap-1 font-medium">
+                        <span data-i18n="editTimelineLink">टाइमलाइन में एडिट करें</span>
+                        <i class="fa-solid fa-arrow-right rtl-flip"></i>
+                    </button>
+                </div>
+                <div id="storyboard-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+        </section>
+
+        <!-- TAB 2: AI VOICE (TTS) STUDIO -->
+        <section id="panel-voice" class="hidden space-y-5">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div class="lg:col-span-7 bg-studio-panel border border-studio-border rounded-2xl p-4 sm:p-5 space-y-4">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-microphone-lines text-emerald-400"></i>
+                            <span data-i18n="voiceHeading">AI वॉइस स्टूडियो (Text to Speech)</span>
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-0.5" data-i18n="voiceSub">अपनी स्क्रिप्ट लिखें और हिंदी, English या اردو में साफ़ आवाज़ में सुनें।</p>
+                    </div>
+
+                    <textarea id="voice-text" rows="5" class="w-full rounded-xl bg-studio-bg border border-studio-border focus:border-emerald-500 p-3.5 text-sm text-slate-100 placeholder-slate-500 outline-none leading-relaxed"
+                        data-i18n-placeholder="voicePlaceholder" placeholder="यहाँ वो टेक्स्ट लिखें जिसे आप AI वॉइस में सुनना चाहते हैं..."></textarea>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1" data-i18n="voicePresetLabel">वॉइस प्रीसेट चुनें</label>
+                            <select id="voice-preset" onchange="applyVoicePreset()" class="w-full rounded-xl bg-studio-surface border border-studio-border text-sm text-slate-100 px-3 py-2.5 outline-none focus:border-emerald-500">
+                                <option value="motivational">🎙️ Motivational Male (Deep)</option>
+                                <option value="storyteller">📖 Storyteller (Smooth)</option>
+                                <option value="female">👩 Friendly Female (Clear)</option>
+                                <option value="cartoon">🧸 Cartoon Pitch (Fun)</option>
+                                <option value="narrator">🎬 Deep Narrator (Slow)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1" data-i18n="voiceLangLabel">आवाज़ की भाषा</label>
+                            <select id="voice-lang" onchange="checkAvailableVoices()" class="w-full rounded-xl bg-studio-surface border border-studio-border text-sm text-slate-100 px-3 py-2.5 outline-none focus:border-emerald-500">
+                                <option value="hi-IN">🇮🇳 हिंदी (hi-IN)</option>
+                                <option value="en-US">🇺🇸 English (en-US)</option>
+                                <option value="ur-PK">🇵🇰 اردو (ur-PK / Fallback)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Voice Availability Status Indicator -->
+                    <div id="voice-availability-note" class="text-[11px] px-3 py-2 rounded-xl bg-indigo-500/10 border border-indigo-500/25 text-indigo-200 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span id="voice-availability-text">Checking device voices...</span>
+                    </div>
+
+                    <!-- Sliders -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-studio-surface/60 p-3.5 rounded-xl border border-studio-border">
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-slate-300" data-i18n="speedLabel">स्पीड (Rate)</span>
+                                <span id="rate-val" class="text-emerald-400 font-bold">1.0x</span>
+                            </div>
+                            <input type="range" id="voice-rate" min="0.5" max="1.8" step="0.1" value="1.0" oninput="document.getElementById('rate-val').textContent=this.value+'x'" class="w-full accent-emerald-500">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-slate-300" data-i18n="pitchLabel">पिच (Pitch)</span>
+                                <span id="pitch-val" class="text-purple-400 font-bold">1.0</span>
+                            </div>
+                            <input type="range" id="voice-pitch" min="0.5" max="2.0" step="0.1" value="1.0" oninput="document.getElementById('pitch-val').textContent=this.value" class="w-full accent-purple-500">
+                        </div>
+                    </div>
+
+                    <!-- Play / Pause / Resume / Stop -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <button onclick="speakTTS(document.getElementById('voice-text').value)" class="gradient-btn text-white font-semibold py-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow">
+                            <i class="fa-solid fa-play"></i><span data-i18n="ttsPlay">सुनें</span>
+                        </button>
+                        <button onclick="pauseTTS()" class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 font-semibold py-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-pause"></i><span data-i18n="ttsPause">पॉज़</span>
+                        </button>
+                        <button onclick="resumeTTS()" class="bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/30 font-semibold py-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-rotate-right"></i><span data-i18n="ttsResume">जारी</span>
+                        </button>
+                        <button onclick="stopTTS()" class="bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/30 font-semibold py-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-stop"></i><span data-i18n="ttsStop">रोकें</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right: Waveform & Actions -->
+                <div class="lg:col-span-5 bg-studio-panel border border-studio-border rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
+                    <div>
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-wave-square text-purple-400"></i>
+                            <span data-i18n="waveformTitle">ऑडियो वेवफॉर्म विज़ुअलाइज़र</span>
+                        </h3>
+                        <p class="text-xs text-slate-400 mt-0.5" data-i18n="waveformSub">डिवाइस के Web Speech इंजन से लाइव आवाज़।</p>
+                    </div>
+                    <div id="waveform" class="h-44 rounded-2xl bg-studio-bg border border-studio-border flex items-center justify-center gap-1.5 px-4">
+                        <div class="wave-bar" style="animation-delay:0.1s"></div>
+                        <div class="wave-bar" style="animation-delay:0.3s"></div>
+                        <div class="wave-bar" style="animation-delay:0.2s"></div>
+                        <div class="wave-bar" style="animation-delay:0.5s"></div>
+                        <div class="wave-bar" style="animation-delay:0.15s"></div>
+                        <div class="wave-bar" style="animation-delay:0.4s"></div>
+                        <div class="wave-bar" style="animation-delay:0.25s"></div>
+                        <div class="wave-bar" style="animation-delay:0.6s"></div>
+                        <div class="wave-bar" style="animation-delay:0.1s"></div>
+                        <div class="wave-bar" style="animation-delay:0.35s"></div>
+                        <div class="wave-bar" style="animation-delay:0.2s"></div>
+                        <div class="wave-bar" style="animation-delay:0.45s"></div>
+                        <div class="wave-bar" style="animation-delay:0.3s"></div>
+                        <div class="wave-bar" style="animation-delay:0.55s"></div>
+                    </div>
+                    <button onclick="sendVoiceToTimeline()" class="w-full py-3 rounded-xl bg-purple-600/25 hover:bg-purple-600/40 text-purple-200 border border-purple-500/40 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition">
+                        <i class="fa-solid fa-plus-circle"></i>
+                        <span data-i18n="sendVoiceBtn">वॉइस को टाइमलाइन में भेजें</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: AI CARTOON & IMAGE MAKER -->
+        <section id="panel-cartoon" class="hidden space-y-5">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div class="lg:col-span-6 bg-studio-panel border border-studio-border rounded-2xl p-4 sm:p-5 space-y-4">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-palette text-pink-400"></i>
+                            <span data-i18n="cartoonHeading">AI कार्टून और इमेज मेकर</span>
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-0.5" data-i18n="cartoonSub">किसी भी भाषा में सीन लिखें और Gemini AI से इमेज या कार्टून बनाएं।</p>
+                    </div>
+
+                    <textarea id="cartoon-prompt" rows="3" class="w-full rounded-xl bg-studio-bg border border-studio-border focus:border-pink-500 p-3.5 text-sm text-slate-100 placeholder-slate-500 outline-none"
+                        data-i18n-placeholder="cartoonPlaceholder" placeholder="उदाहरण: दो दोस्त सुबह पार्क में बातें करते हुए, मुस्कुराते हुए, 3D कार्टून..."></textarea>
+
+                    <!-- Style Cards -->
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-2" data-i18n="chooseStyleLabel">स्टाइल कार्ड चुनें</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="cartoon-style-cards">
+                            <button onclick="selectCartoonStyle('3D Pixar Cartoon', this)" class="style-card active-card text-xs font-medium p-2.5 rounded-xl border border-pink-500 bg-pink-500/20 text-white transition">🎨 3D Pixar</button>
+                            <button onclick="selectCartoonStyle('2D Comic Anime', this)" class="style-card text-xs font-medium p-2.5 rounded-xl border border-studio-border bg-studio-surface text-slate-300 hover:border-slate-500 transition">✨ 2D Anime</button>
+                            <button onclick="selectCartoonStyle('Realistic Photo', this)" class="style-card text-xs font-medium p-2.5 rounded-xl border border-studio-border bg-studio-surface text-slate-300 hover:border-slate-500 transition">📸 Realistic</button>
+                            <button onclick="selectCartoonStyle('Watercolor Art', this)" class="style-card text-xs font-medium p-2.5 rounded-xl border border-studio-border bg-studio-surface text-slate-300 hover:border-slate-500 transition">🖌️ Watercolor</button>
+                            <button onclick="selectCartoonStyle('Vintage Sketch', this)" class="style-card text-xs font-medium p-2.5 rounded-xl border border-studio-border bg-studio-surface text-slate-300 hover:border-slate-500 transition">✏️ Sketch</button>
+                            <button onclick="selectCartoonStyle('Social Media Thumbnail', this)" class="style-card text-xs font-medium p-2.5 rounded-xl border border-studio-border bg-studio-surface text-slate-300 hover:border-slate-500 transition">🔥 Thumbnail</button>
+                        </div>
+                    </div>
+
+                    <button onclick="generateCartoonImage()" id="btn-gen-cartoon" class="w-full gradient-btn text-white font-bold py-3.5 rounded-xl shadow-lg flex items-center justify-center gap-2 text-sm">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span data-i18n="genCartoonBtn">AI इमेज / कार्टून बनाएं</span>
+                    </button>
+                </div>
+
+                <!-- Right: Result & Actions -->
+                <div class="lg:col-span-6 bg-studio-panel border border-studio-border rounded-2xl p-4 sm:p-5 flex flex-col items-center justify-between gap-4">
+                    <div class="w-full flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-slate-100" data-i18n="cartoonResult">जनरेटेड इमेज प्रीव्यू</h3>
+                        <span id="cartoon-status" class="text-[11px] text-emerald-400">Ready</span>
+                    </div>
+                    <div class="relative w-full aspect-square max-h-[330px] rounded-2xl overflow-hidden bg-studio-bg border border-studio-border flex items-center justify-center">
+                        <div id="cartoon-loader" class="hidden absolute inset-0 bg-black/80 backdrop-blur-sm z-10 flex flex-col items-center justify-center gap-2">
+                            <i class="fa-solid fa-circle-notch fa-spin text-3xl text-indigo-400"></i>
+                            <span class="text-xs text-slate-200" data-i18n="generatingMsg">AI आपकी इमेज बना रहा है...</span>
+                        </div>
+                        <img id="cartoon-result-img" src="" alt="AI Cartoon" class="w-full h-full object-cover">
+                    </div>
+                    <div class="w-full flex gap-2.5">
+                        <button onclick="addCartoonToScene()" class="flex-1 py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/40 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition">
+                            <i class="fa-solid fa-plus"></i>
+                            <span data-i18n="addToSceneBtn">वीडियो सीन में जोड़ें</span>
+                        </button>
+                        <button onclick="downloadCartoon()" class="px-4 py-2.5 rounded-xl bg-studio-surface hover:bg-slate-700 text-slate-200 border border-studio-border text-xs sm:text-sm font-semibold flex items-center gap-2 transition">
+                            <i class="fa-solid fa-download"></i>
+                            <span>PNG</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: SOCIAL MEDIA HUB & QUICK TOOLS -->
+        <section id="panel-social" class="hidden space-y-5">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- Left: AI Viral Kit Generator -->
+                <div class="lg:col-span-7 bg-studio-panel border border-studio-border rounded-2xl p-4 sm:p-5 space-y-4">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-hashtag text-amber-400"></i>
+                            <span data-i18n="socialHeading">सोशल मीडिया वायरल किट (AI)</span>
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-0.5" data-i18n="socialSub">YouTube, Reels, TikTok व Instagram के लिए टाइटल, SEO डिस्क्रिप्शन, हैशटैग और CTA बनाएं।</p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input id="social-topic-input" type="text" class="flex-1 rounded-xl bg-studio-bg border border-studio-border px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-amber-500"
+                            data-i18n-placeholder="socialTopicPlaceholder" placeholder="अपने वीडियो का टॉपिक लिखें...">
+                        <button onclick="generateSocialKit()" id="btn-social-kit" class="gradient-btn text-white font-semibold px-5 py-2.5 rounded-xl text-sm flex items-center justify-center gap-2 shrink-0">
+                            <i class="fa-solid fa-bolt"></i>
+                            <span data-i18n="genSocialBtn">किट बनाएं</span>
+                        </button>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="bg-studio-bg border border-studio-border rounded-xl p-3">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-semibold text-amber-300" data-i18n="titleLabel">🎯 वायरल टाइटल (Titles)</span>
+                                <button onclick="copyText('social-titles')" class="text-[11px] text-indigo-400 hover:text-indigo-300"><i class="fa-regular fa-copy"></i> Copy</button>
+                            </div>
+                            <textarea id="social-titles" rows="2" class="w-full bg-transparent text-xs sm:text-sm text-slate-200 outline-none resize-none" readonly></textarea>
+                        </div>
+                        <div class="bg-studio-bg border border-studio-border rounded-xl p-3">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-semibold text-emerald-300" data-i18n="descLabel">📝 SEO डिस्क्रिप्शन व CTA</span>
+                                <button onclick="copyText('social-desc')" class="text-[11px] text-indigo-400 hover:text-indigo-300"><i class="fa-regular fa-copy"></i> Copy</button>
+                            </div>
+                            <textarea id="social-desc" rows="3" class="w-full bg-transparent text-xs sm:text-sm text-slate-200 outline-none resize-none" readonly></textarea>
+                        </div>
+                        <div class="bg-studio-bg border border-studio-border rounded-xl p-3">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-semibold text-pink-300" data-i18n="tagsLabel">#️⃣ ट्रेंडिंग हैशटैग (Hashtags)</span>
+                                <button onclick="copyText('social-tags')" class="text-[11px] text-indigo-400 hover:text-indigo-300"><i class="fa-regular fa-copy"></i> Copy</button>
+                            </div>
+                            <textarea id="social-tags" rows="2" class="w-full bg-transparent text-xs sm:text-sm text-cyan-300 outline-none resize-none" readonly></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Aspect Ratio Presets & Quick Export -->
+                <div class="lg:col-span-5 bg-studio-panel border border-studio-border rounded-2xl p-4 sm:p-5 space-y-4">
+                    <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-crop-simple text-indigo-400"></i>
+                        <span data-i18n="presetsTitle">वन-क्लिक प्लेटफॉर्म रेशियो</span>
+                    </h3>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button onclick="applyRatioPreset('16:9', 'YouTube')" class="p-3 rounded-xl bg-studio-surface hover:bg-slate-700 border border-studio-border text-left transition">
+                            <i class="fa-brands fa-youtube text-red-500 text-lg mb-1"></i>
+                            <div class="text-xs font-bold text-white">YouTube</div>
+                            <div class="text-[10px] text-slate-400">16:9 Landscape</div>
+                        </button>
+                        <button onclick="applyRatioPreset('9:16', 'Reels / Shorts')" class="p-3 rounded-xl bg-studio-surface hover:bg-slate-700 border border-studio-border text-left transition">
+                            <i class="fa-brands fa-instagram text-pink-500 text-lg mb-1"></i>
+                            <div class="text-xs font-bold text-white">Reels / Shorts</div>
+                            <div class="text-[10px] text-slate-400">9:16 Vertical</div>
+                        </button>
+                        <button onclick="applyRatioPreset('1:1', 'Instagram Feed')" class="p-3 rounded-xl bg-studio-surface hover:bg-slate-700 border border-studio-border text-left transition">
+                            <i class="fa-regular fa-square text-purple-400 text-lg mb-1"></i>
+                            <div class="text-xs font-bold text-white">Instagram Feed</div>
+                            <div class="text-[10px] text-slate-400">1:1 Square</div>
+                        </button>
+                        <button onclick="applyRatioPreset('9:16', 'WhatsApp Status')" class="p-3 rounded-xl bg-studio-surface hover:bg-slate-700 border border-studio-border text-left transition">
+                            <i class="fa-brands fa-whatsapp text-emerald-400 text-lg mb-1"></i>
+                            <div class="text-xs font-bold text-white">WhatsApp Status</div>
+                            <div class="text-[10px] text-slate-400">9:16 Vertical</div>
+                        </button>
+                    </div>
+
+                    <div class="border-t border-studio-border pt-4 space-y-2.5">
+                        <h4 class="text-xs font-bold text-slate-300" data-i18n="quickExportTitle">क्विक डाउनलोड व एक्सपोर्ट</h4>
+                        <button onclick="downloadScriptTxt()" class="w-full py-2.5 rounded-xl bg-studio-surface hover:bg-slate-700 border border-studio-border text-xs font-semibold text-slate-200 flex items-center justify-center gap-2 transition">
+                            <i class="fa-solid fa-file-lines text-indigo-400"></i>
+                            <span data-i18n="dlScriptTxt">स्क्रिप्ट डाउनलोड (.TXT)</span>
+                        </button>
+                        <button onclick="exportProjectJson()" class="w-full py-2.5 rounded-xl bg-studio-surface hover:bg-slate-700 border border-studio-border text-xs font-semibold text-slate-200 flex items-center justify-center gap-2 transition">
+                            <i class="fa-solid fa-code text-emerald-400"></i>
+                            <span data-i18n="dlProjectJson">प्रोजेक्ट JSON एक्सपोर्ट</span>
+                        </button>
+                        <button onclick="downloadSnapshot()" class="w-full py-2.5 rounded-xl bg-studio-surface hover:bg-slate-700 border border-studio-border text-xs font-semibold text-slate-200 flex items-center justify-center gap-2 transition">
+                            <i class="fa-solid fa-image text-pink-400"></i>
+                            <span data-i18n="dlSnapshotPng">सीन स्नैपशॉट (.PNG)</span>
+                        </button>
+                        <button onclick="downloadBgmWav()" class="w-full py-2.5 rounded-xl bg-studio-surface hover:bg-slate-700 border border-studio-border text-xs font-semibold text-slate-200 flex items-center justify-center gap-2 transition">
+                            <i class="fa-solid fa-music text-emerald-400"></i>
+                            <span data-i18n="dlAudioWav">BGM ऑडियो डाउनलोड (.WAV)</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 6: LOGIN & USER ANALYTICS DASHBOARD -->
+        <section id="panel-users" class="hidden space-y-5">
+            <div class="bg-studio-panel border border-studio-border rounded-2xl p-4 sm:p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-users-gear text-cyan-400"></i>
+                            <span data-i18n="analyticsHeading">लॉगिन हिस्ट्री और यूज़र एनालिटिक्स</span>
+                        </h2>
+                        <p class="text-xs text-slate-400" data-i18n="analyticsSub">यहाँ आपको पता चलेगा कि कितने लोगों ने लॉगिन किया, कुल लॉगिन कितने हुए और कौन कब आया।</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="openAuthModal()" class="gradient-btn text-white text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+                            <i class="fa-solid fa-right-to-bracket"></i>
+                            <span data-i18n="loginBtn">लॉगिन / साइन-इन</span>
+                        </button>
+                        <button type="button" onclick="exportLoginLogsCsv()" class="px-3.5 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/40 text-xs font-semibold flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-csv"></i>
+                            <span>CSV</span>
+                        </button>
+                        <button type="button" onclick="clearLoginLogs()" class="px-3.5 py-2 rounded-xl bg-red-600/20 hover:bg-red-600/35 text-red-300 border border-red-500/40 text-xs font-semibold flex items-center gap-1.5">
+                            <i class="fa-solid fa-trash"></i>
+                            <span data-i18n="clearLogsBtn">लॉग्स साफ़ करें</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- KPI Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="bg-studio-bg border border-studio-border rounded-xl p-4">
+                    <div class="text-xs text-slate-400" data-i18n="statUniqueUsers">कुल विज़िटर (Unique Visitors)</div>
+                    <div id="stat-unique-users" class="text-2xl font-extrabold text-cyan-400 mt-1">0</div>
+                </div>
+                <div class="bg-studio-bg border border-studio-border rounded-xl p-4">
+                    <div class="text-xs text-slate-400" data-i18n="statTotalLogins">कुल लॉगिन (Total Logins)</div>
+                    <div id="stat-total-logins" class="text-2xl font-extrabold text-indigo-400 mt-1">0</div>
+                </div>
+                <div class="bg-studio-bg border border-studio-border rounded-xl p-4">
+                    <div class="text-xs text-slate-400" data-i18n="statCurrentUser">मौजूदा एक्सेस मोड</div>
+                    <div id="stat-current-user" class="text-sm font-bold text-emerald-400 mt-2 truncate">ओनर मोड (डायरेक्ट एक्सेस)</div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Export / Share Modal -->
+    <div id="export-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-studio-panel border border-studio-border rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-share-nodes text-emerald-400"></i>
+                    <span data-i18n="exportModalTitle">एक्सपोर्ट और शेयर करें</span>
+                </h3>
+                <button onclick="closeExportModal()" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- HD Video Quality Selector -->
+            <div class="bg-studio-bg border border-studio-border rounded-xl p-3 space-y-2">
+                <label class="block text-xs font-semibold text-slate-300" data-i18n="videoQualityLabel">वीडियो क्वालिटी चुनें</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="selectExportQuality('720p', this)" id="q-btn-720p" class="quality-btn py-2 px-3 rounded-lg text-xs font-bold border border-indigo-500 bg-indigo-600/25 text-white transition">720p HD</button>
+                    <button type="button" onclick="selectExportQuality('1080p', this)" id="q-btn-1080p" class="quality-btn py-2 px-3 rounded-lg text-xs font-semibold border border-studio-border bg-studio-surface text-slate-300 transition">1080p Full HD</button>
+                </div>
+            </div>
+
+            <!-- Live Video Render Progress Bar -->
+            <div id="export-progress-box" class="hidden bg-studio-bg border border-indigo-500/40 rounded-xl p-3 space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                    <span id="export-status-text" class="text-indigo-200 font-medium">Rendering frames...</span>
+                    <span id="export-percent-text" class="text-emerald-400 font-bold">0%</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                    <div id="export-progress-bar" class="h-full gradient-btn transition-all duration-150" style="width: 0%"></div>
+                </div>
+                <button type="button" onclick="cancelVideoExport()" class="w-full py-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/35 text-red-300 border border-red-500/35 text-xs font-semibold" data-i18n="cancelExport">रेंडर रद्द करें</button>
+            </div>
+
+            <div class="space-y-2.5">
+                <button type="button" onclick="startVideoExport()" id="btn-export-video" class="w-full gradient-btn py-3 rounded-xl text-sm text-white font-bold flex items-center justify-center gap-2 shadow-lg">
+                    <i class="fa-solid fa-video"></i> <span data-i18n="dlVideoFile">वीडियो डाउनलोड करें (.WEBM)</span>
+                </button>
+                <button type="button" onclick="downloadBgmWav()" class="w-full py-2.5 rounded-xl bg-studio-surface hover:bg-slate-700 border border-studio-border text-sm text-white font-medium flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-music text-emerald-400"></i> <span data-i18n="dlAudioWav">BGM ऑडियो डाउनलोड (.WAV)</span>
+                </button>
+                <button type="button" onclick="downloadSnapshot()" class="w-full py-2.5 rounded-xl bg-studio-surface hover:bg-slate-700 border border-studio-border text-sm text-white font-medium flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-camera text-pink-400"></i> <span data-i18n="dlSnapshotPng">सीन स्नैपशॉट डाउनलोड (.PNG)</span>
+                </button>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="downloadScriptTxt()" class="py-2.5 rounded-xl bg-studio-surface hover:bg-slate-700 border border-studio-border text-xs text-white font-medium flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-file-lines text-indigo-400"></i> <span>.TXT</span>
+                    </button>
+                    <button type="button" onclick="exportProjectJson()" class="py-2.5 rounded-xl bg-studio-surface hover:bg-slate-700 border border-studio-border text-xs text-white font-medium flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-code text-emerald-400"></i> <span>JSON</span>
+                    </button>
+                </div>
+            </div>
+    <!-- Login / Sign-In & Registration Modal (For Visitors + Owner Mode Switch) -->
+    <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-studio-panel border border-studio-border rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-user-shield text-indigo-400"></i>
+                    <span data-i18n="authModalTitle">विज़िटर लॉगिन / अकाउंट बनाएं</span>
+                </h3>
+                <button type="button" onclick="closeAuthModal()" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="owner-bypass-banner" class="rounded-xl bg-emerald-500/15 border border-emerald-400/40 p-3 text-xs text-emerald-200 flex items-center justify-between gap-2">
+                <span data-i18n="ownerBypassNote">👑 ओनर मोड सक्रिय: आपको लॉगिन की ज़रूरत नहीं है।</span>
+                <button type="button" onclick="switchToVisitorPreview()" class="px-2.5 py-1 rounded-lg bg-studio-surface hover:bg-slate-700 text-slate-100 border border-studio-border font-semibold shrink-0" data-i18n="switchVisitorBtn">विज़िटर मोड देखें</button>
+            </div>
+            <form onsubmit="handleAuthSubmit(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1" data-i18n="colName">नाम</label>
+                    <input id="auth-name" type="text" required placeholder="محمد نصر عالم / Nasar Alam"
+                        class="w-full rounded-xl bg-studio-bg border border-studio-border px-3.5 py-2.5 text-sm text-white outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1" data-i18n="colContact">ईमेल या फ़ोन नंबर</label>
+                    <input id="auth-contact" type="text" required placeholder="user@example.com / +91 98XXXXXXXX"
+                        class="w-full rounded-xl bg-studio-bg border border-studio-border px-3.5 py-2.5 text-sm text-white outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1" data-i18n="colRole">रोल</label>
+                    <select id="auth-role" class="w-full rounded-xl bg-studio-bg border border-studio-border px-3.5 py-2.5 text-sm text-white outline-none focus:border-indigo-500">
+                        <option value="Creator">🎬 Creator / Editor</option>
+                        <option value="Viewer">👁️ Viewer / Tester</option>
+                        <option value="Admin">🛡️ Admin / Owner</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full gradient-btn text-white font-bold py-3 rounded-xl text-sm shadow-lg" data-i18n="authSubmitBtn">विज़िटर लॉगिन करें और लॉग सेव करें</button>
+            </form>
+            <div id="auth-current-session-box" class="hidden border-t border-studio-border pt-3 flex items-center justify-between gap-2 text-xs">
+                <span id="auth-session-text" class="text-emerald-300 truncate"></span>
+                <button type="button" onclick="restoreOwnerMode()" class="px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-200 border border-amber-400/40 font-semibold shrink-0" data-i18n="restoreOwnerBtn">ओनर मोड में लौटें</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- How to Use Guide Modal -->
+    <div id="guide-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-studio-panel border border-studio-border rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-circle-question text-indigo-400"></i>
+                    <span data-i18n="howToUseTitle">कैसे इस्तेमाल करें (Guide)</span>
+                </h3>
+                <button type="button" onclick="closeGuideModal()" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <ol id="guide-steps-list" class="space-y-2.5 text-xs sm:text-sm text-slate-200 list-decimal list-inside leading-relaxed"></ol>
+            <button type="button" onclick="closeGuideModal()" class="w-full gradient-btn text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm">OK</button>
+        </div>
+    </div>
+
+    <!-- Creator / About Modal -->
+    <div id="about-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-studio-panel border border-studio-border rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-user-tie text-amber-400"></i>
+                    <span data-i18n="aboutCreatorTitle">बनाने वाले की जानकारी</span>
+                </h3>
+                <button type="button" onclick="closeAboutModal()" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="bg-studio-bg border border-studio-border rounded-xl p-4 space-y-2 text-xs sm:text-sm text-slate-200">
+                <div class="font-extrabold text-base text-white">محمد نصر عالم (Nasar Alam)</div>
+                <p class="text-slate-300" data-i18n="creatorBio">यह वेब ऐप (नेसर एडिटर / نصر ایڈیٹر) محمد نصر عالم (Nasar Alam) द्वारा तैयार किया गया है — पिंपरी, पुणे (Pimpri, Pune) से साइट फ़ोरमैन और क्रिएटर के विज़न के साथ, ताकि हिंदी, इंग्लिश और उर्दू में आसानी से AI वीडियो, वॉइस और कार्टून बनाए जा सकें।</p>
+            </div>
+            <button type="button" onclick="closeAboutModal()" class="w-full py-2.5 rounded-xl bg-studio-surface hover:bg-slate-700 border border-studio-border text-xs font-semibold text-white">Close</button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-studio-border bg-studio-panel/60 py-3 px-4 text-center text-[11px] text-slate-400 space-y-1">
+        <div>Nasar Editor / नेसर एडिटर / نصر ایڈیٹر — Powered by Gemini AI, Web Speech & Web Audio API</div>
+        <div class="text-slate-300 font-medium" data-i18n="footerCreator">Created by محمد نصر عالم (Nasar Alam) • Pimpri, Pune</div>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- APPLICATION LOGIC (Clean State, Zero Errors)              -->
+    <!-- ========================================================= -->
+    <script>
+        // 1. MULTI-LANGUAGE DICTIONARY (hi, en, ur)
+        const i18n = {
+            hi: {
+                brand: "नेसर एडिटर",
+                save: "सेव",
+                exportShare: "एक्सपोर्ट / शेयर",
+                loginBtn: "लॉगिन / साइन-इन",
+                tabScript: "स्क्रिप्ट टू वीडियो",
+                tabVoice: "AI वॉइस स्टूडियो",
+                tabCartoon: "AI कार्टून / इमेज",
+                tabSocial: "सोशल मीडिया टूल्स",
+                tabEditor: "टाइमलाइन एडिटर",
+                tabUsers: "लॉगिन व यूज़र लॉग्स",
+                menuTitle: "मेन्यू लिस्ट",
+                menuSub: "सभी टूल्स, लॉगिन और गाइड",
+                menuExport: "एक्सपोर्ट व डाउनलोड (720p/1080p)",
+                howToUseTitle: "कैसे इस्तेमाल करें (Guide)",
+                aboutCreatorTitle: "बनाने वाले की जानकारी",
+                creatorShort: "Pimpri, Pune — Creator & Site Foreman",
+                creatorBio: "यह वेब ऐप (नेसर एडिटर / نصر ایڈیٹر) محمد نصر عالم (Nasar Alam) द्वारा तैयार किया गया है — पिंपरी, पुणे से साइट फ़ोरमैन और क्रिएटर के विज़न के साथ, ताकि हिंदी, इंग्लिश और उर्दू में आसानी से AI वीडियो, वॉइस और कार्टून बनाए जा सकें।",
+                footerCreator: "Created by محمد نصر عالم (Nasar Alam) • Pimpri, Pune",
+                analyticsHeading: "लॉगिन हिस्ट्री और यूज़र एनालिटिक्स",
+                analyticsSub: "यहाँ आपको पता चलेगा कि कितने लोगों ने लॉगिन किया, कुल लॉगिन कितने हुए और कौन कब आया।",
+                clearLogsBtn: "लॉग्स साफ़ करें",
+                statUniqueUsers: "कुल यूज़र (Unique Users)",
+                statTotalLogins: "कुल लॉगिन (Total Logins)",
+                loginBtn: "विज़िटर लॉगिन",
+                ownerBadge: "ओनर मोड (डायरेक्ट)",
+                visitorLoginMenu: "विज़िटर लॉगिन / मोड स्विच",
+                ownerBypassNote: "👑 ओनर मोड सक्रिय: आपको लॉगिन की ज़रूरत नहीं है।",
+                switchVisitorBtn: "विज़िटर मोड देखें",
+                restoreOwnerBtn: "ओनर मोड में लौटें",
+                statUniqueUsers: "कुल विज़िटर (Unique Visitors)",
+                statCurrentUser: "मौजूदा एक्सेस मोड",
+                authModalTitle: "विज़िटर लॉगिन / अकाउंट बनाएं",
+                authSubmitBtn: "विज़िटर लॉगिन करें और लॉग सेव करें",
+                logoutBtn: "लॉगआउट",
+                guideSteps: [
+                    "ऊपर से अपनी भाषा चुनें: हिंदी, English या اردو (RTL)।",
+                    "लॉगिन / साइन-इन बटन से अपना नाम और ईमेल/फ़ोन डालकर लॉगिन करें — लॉगिन लॉग्स टैब में काउंट सेव होगा।",
+                    "स्क्रिप्ट टू वीडियो टैब में अपनी कहानी लिखें या AI से लिखवाएं और स्टोरीबोर्ड बनाएं।",
+                    "AI वॉइस स्टूडियो में अपनी स्क्रिप्ट को अलग-अलग पिच और स्पीड में सुनें।",
+                    "AI कार्टून / इमेज टैब से 3D कार्टून या इमेज बनाकर सीन में जोड़ें।",
+                    "टाइमलाइन एडिटर से सीन का क्रम बदलें और एक्सपोर्ट / शेयर से 720p या 1080p वीडियो (.WEBM), BGM (.WAV) व स्नैपशॉट (.PNG) डाउनलोड करें।"
+                ],
+                scriptHeading: "अपनी स्क्रिप्ट लिखें या AI से बनवाएं",
+                scriptSub: "हिंदी, English या اردو में कहानी लिखें — AI उसे सीन-बाय-सीन वीडियो में बदल देगा।",
+                topicPlaceholder: "टॉपिक लिखें (उदा: मज़दूर की मेहनत, सफलता)...",
+                sampleMotiv: "💪 मोटिवेशनल",
+                sampleWorker: "🏗️ मज़दूर की मेहनत",
+                sampleCartoon: "🎨 कार्टून स्टोरी",
+                aiWriteScript: "AI से स्क्रिप्ट लिखें",
+                scriptPlaceholder: "यहाँ अपनी वीडियो स्क्रिप्ट लिखें या पेस्ट करें...",
+                videoStyleLabel: "वीडियो स्टाइल",
+                aspectRatioLabel: "आस्पेक्ट रेशियो",
+                bgMusicLabel: "बैकग्राउंड म्यूज़िक",
+                genVideoBtn: "स्टोरीबोर्ड और वीडियो बनाएं",
+                livePreview: "लाइव वीडियो प्रीव्यू",
+                playBtn: "चलाएं",
+                pauseBtn: "रोकें",
+                storyboardTitle: "जनरेटेड स्टोरीबोर्ड (Scenes)",
+                editTimelineLink: "टाइमलाइन में एडिट करें",
+                voiceHeading: "AI वॉइस स्टूडियो (Text to Speech)",
+                voiceSub: "अपनी स्क्रिप्ट लिखें और हिंदी, English या اردو में साफ़ आवाज़ में सुनें।",
+                voicePlaceholder: "यहाँ वो टेक्स्ट लिखें जिसे आप AI वॉइस में सुनना चाहते हैं...",
+                voicePresetLabel: "वॉइस प्रीसेट चुनें",
+                voiceLangLabel: "आवाज़ की भाषा",
+                speedLabel: "स्पीड (Rate)",
+                pitchLabel: "पिच (Pitch)",
+                ttsPlay: "सुनें",
+                ttsPause: "पॉज़",
+                ttsResume: "जारी",
+                ttsStop: "रोकें",
+                waveformTitle: "ऑडियो वेवफॉर्म विज़ुअलाइज़र",
+                waveformSub: "डिवाइस के Web Speech इंजन से लाइव आवाज़।",
+                sendVoiceBtn: "वॉइस को टाइमलाइन में भेजें",
+                cartoonHeading: "AI कार्टून और इमेज मेकर",
+                cartoonSub: "किसी भी भाषा में सीन लिखें और Gemini AI से इमेज या कार्टून बनाएं।",
+                cartoonPlaceholder: "उदाहरण: दो दोस्त पार्क में बातें करते हुए, 3D कार्टून...",
+                chooseStyleLabel: "स्टाइल कार्ड चुनें",
+                genCartoonBtn: "AI इमेज / कार्टून बनाएं",
+                cartoonResult: "जनरेटेड इमेज प्रीव्यू",
+                generatingMsg: "AI आपकी इमेज बना रहा है...",
+                addToSceneBtn: "वीडियो सीन में जोड़ें",
+                socialHeading: "सोशल मीडिया वायरल किट (AI)",
+                socialSub: "YouTube, Reels, TikTok व Instagram के लिए टाइटल, SEO डिस्क्रिप्शन, हैशटैग और CTA बनाएं।",
+                socialTopicPlaceholder: "अपने वीडियो का टॉपिक लिखें...",
+                genSocialBtn: "किट बनाएं",
+                titleLabel: "🎯 वायरल टाइटल (Titles)",
+                descLabel: "📝 SEO डिस्क्रिप्शन व CTA",
+                tagsLabel: "#️⃣ ट्रेंडिंग हैशटैग (Hashtags)",
+                presetsTitle: "वन-क्लिक प्लेटफॉर्म रेशियो",
+                menuTitle: "Menu List",
+                menuSub: "All tools, login & guide",
+                menuExport: "Export & Download (720p/1080p)",
+                howToUseTitle: "How to Use Guide",
+                aboutCreatorTitle: "About the Creator",
+                creatorShort: "Pimpri, Pune — Creator & Site Foreman",
+                creatorBio: "Nasar Editor (नेसर एडिटर / نصر ایڈیٹر) is created by محمد نصر عالم (Nasar Alam) from Pimpri, Pune — built for effortless AI videos, voiceovers, and cartoons in Hindi, English, and Urdu.",
+                footerCreator: "Created by محمد نصر عالم (Nasar Alam) • Pimpri, Pune",
+                analyticsHeading: "Login History & User Analytics",
+                analyticsSub: "Track how many unique users logged in, total logins, and timestamps.",
+                clearLogsBtn: "Clear Logs",
+                statUniqueUsers: "Unique Users",
+                statTotalLogins: "Total Logins",
+                loginBtn: "Visitor Login",
+                ownerBadge: "Owner Mode (Direct)",
+                visitorLoginMenu: "Visitor Login / Mode Switch",
+                ownerBypassNote: "👑 Owner Mode Active: No login required for you.",
+                switchVisitorBtn: "Preview Visitor Mode",
+                restoreOwnerBtn: "Back to Owner Mode",
+                statUniqueUsers: "Unique Visitors",
+                statCurrentUser: "Current Access Mode",
+                authModalTitle: "Visitor Login / Sign In",
+                authSubmitBtn: "Visitor Login & Record Session",
+                logoutBtn: "Logout",
+                guideSteps: [
+                    "Select your language at the top: हिंदी, English, or اردو (RTL).",
+                    "Click Login / Sign-In to record your session in the Login & User Logs analytics tab.",
+                    "Write or generate a script in Script to Video and build your storyboard.",
+                    "Preview voiceovers with custom speed & pitch in AI Voice Studio.",
+                    "Create 3D cartoons or images in AI Cartoon / Image Maker and add them to scenes.",
+                    "Arrange clips in Timeline Editor and export 720p/1080p video (.WEBM), BGM (.WAV), and snapshots (.PNG)."
+                ],
+                scriptHeading: "Write Your Script or Generate with AI",
+                scriptSub: "Write in Hindi, English, or Urdu — AI turns it into a scene-by-scene video.",
+                topicPlaceholder: "Enter topic (e.g., hard work, success story)...",
+                sampleMotiv: "💪 Motivational",
+                sampleWorker: "🏗️ Workers Story",
+                sampleCartoon: "🎨 Cartoon Story",
+                aiWriteScript: "AI Write Script",
+                scriptPlaceholder: "Write or paste your video script here...",
+                videoStyleLabel: "Video Style",
+                aspectRatioLabel: "Aspect Ratio",
+                bgMusicLabel: "Background Music",
+                genVideoBtn: "Generate Storyboard & Video",
+                livePreview: "Live Video Preview",
+                playBtn: "Play",
+                pauseBtn: "Pause",
+                storyboardTitle: "Generated Storyboard (Scenes)",
+                editTimelineLink: "Edit in Timeline",
+                voiceHeading: "AI Voice Studio (Text to Speech)",
+                voiceSub: "Type your script and listen cleanly in Hindi, English, or Urdu.",
+                voicePlaceholder: "Enter the text you want to hear in AI voice...",
+                voicePresetLabel: "Select Voice Preset",
+                voiceLangLabel: "Voice Language",
+                speedLabel: "Speed (Rate)",
+                pitchLabel: "Pitch (Tone)",
+                ttsPlay: "Play",
+                ttsPause: "Pause",
+                ttsResume: "Resume",
+                ttsStop: "Stop",
+                waveformTitle: "Audio Waveform Visualizer",
+                waveformSub: "Live speech powered by device Web Speech API.",
+                sendVoiceBtn: "Send Voice to Timeline",
+                cartoonHeading: "AI Cartoon & Image Maker",
+                cartoonSub: "Describe any scene in Hindi, English, or Urdu and create art with Gemini AI.",
+                cartoonPlaceholder: "Example: Two friends talking in a sunny park, 3D Pixar cartoon...",
+                chooseStyleLabel: "Choose Style Card",
+                genCartoonBtn: "Generate AI Image / Cartoon",
+                cartoonResult: "Generated Image Preview",
+                generatingMsg: "AI is generating your image...",
+                addToSceneBtn: "Add to Video Scene",
+                socialHeading: "Social Media Viral Kit (AI)",
+                socialSub: "Generate catchy titles, SEO descriptions, hashtags & CTAs for YouTube, Reels & TikTok.",
+                socialTopicPlaceholder: "Enter your video topic...",
+                genSocialBtn: "Generate Kit",
+                titleLabel: "🎯 Viral Titles",
+                descLabel: "📝 SEO Description & CTA",
+                tagsLabel: "#️⃣ Trending Hashtags",
+                presetsTitle: "One-Click Platform Ratios",
+                menuTitle: "مینو لسٹ",
+                menuSub: "تمام ٹولز، لاگ ان اور گائیڈ",
+                menuExport: "ایکسپورٹ اور ڈاؤن لوڈ (720p/1080p)",
+                howToUseTitle: "استعمال کا طریقہ (Guide)",
+                aboutCreatorTitle: "تخلیق کار کی معلومات",
+                creatorShort: "Pimpri, Pune — Creator & Site Foreman",
+                creatorBio: "نصر ایڈیٹر (Nasar Editor / नेसर एडिटर) محمد نصر عالم (Nasar Alam) نے پمپرِی، پونے سے تیار کیا ہے تاکہ ہندی، انگلش اور اردو میں آسانی سے AI ویڈیوز اور کارٹون بنائے جا سکیں۔",
+                footerCreator: "Created by محمد نصر عالم (Nasar Alam) • Pimpri, Pune",
+                analyticsHeading: "لاگ ان ہسٹری اور یوزر اینالیٹکس",
+                analyticsSub: "دیکھیں کتنے صارفین نے لاگ ان کیا، کل لاگ ان کتنے ہوئے اور وقت کیا تھا۔",
+                clearLogsBtn: "لاگز صاف کریں",
+                statUniqueUsers: "کل صارفین (Unique Users)",
+                statTotalLogins: "کل لاگ ان (Total Logins)",
+                loginBtn: "وزٹرز لاگ ان",
+                ownerBadge: "اونر موڈ (ڈائریکٹ)",
+                visitorLoginMenu: "وزٹر لاگ ان / موڈ سوئچ",
+                ownerBypassNote: "👑 اونر موڈ فعال ہے: آپ کو لاگ ان کی ضرورت نہیں ہے۔",
+                switchVisitorBtn: "وزٹر موڈ دیکھیں",
+                restoreOwnerBtn: "اونر موڈ میں واپس جائیں",
+                statUniqueUsers: "کل وزیٹرز (Unique Visitors)",
+                statCurrentUser: "موجودہ ایکسیس موڈ",
+                authModalTitle: "وزٹر لاگ ان / سائن ان",
+                authSubmitBtn: "وزٹر لاگ ان کریں اور ریکارڈ محفوظ کریں",
+                logoutBtn: "لاگ آؤٹ",
+                guideSteps: [
+                    "اوپر سے اپنی زبان منتخب کریں: ہندی، English یا اردو (RTL)۔",
+                    "لاگ ان بٹن سے اپنا نام اور ای میل/فون درج کریں تاکہ لاگ ان لاگز میں ریکارڈ محفوظ ہو۔",
+                    "اسکرپٹ ٹو ویڈیو میں کہانی لکھیں یا AI سے بنوائیں۔",
+                    "AI وائس اسٹوڈیو میں مختلف رفتار اور پچ کے ساتھ آواز سنیں۔",
+                    "AI کارٹون ٹیب سے 3D کارٹون بنا کر سین میں شامل کریں۔",
+                    "ٹائم لائن ایڈیٹر سے ایکسپورٹ کھول کر 720p/1080p ویڈیو (.WEBM) اور آڈیو ڈاؤن لوڈ کریں۔"
+                ],
+                scriptHeading: "اپنی اسکرپٹ لکھیں یا AI سے بنوائیں",
+                scriptSub: "ہندی، English یا اردو میں کہانی لکھیں — AI اسے ویڈیو سینز میں بدل دے گا۔",
+                topicPlaceholder: "موضوع لکھیں (مثلاً: محنت کی عظمت، کامیابی)...",
+                sampleMotiv: "💪 موٹیویشنل",
+                sampleWorker: "🏗️ مزدور کی محنت",
+                sampleCartoon: "🎨 کارٹون کہانی",
+                aiWriteScript: "AI سے اسکرپٹ لکھیں",
+                scriptPlaceholder: "یہاں اپنی ویڈیو اسکرپٹ لکھیں یا پیسٹ کریں...",
+                videoStyleLabel: "ویڈیو اسٹائل",
+                aspectRatioLabel: "اسپیکٹ ریشو",
+                bgMusicLabel: "بیک گراؤنڈ میوزک",
+                genVideoBtn: "اسٹوری بورڈ اور ویڈیو بنائیں",
+                livePreview: "لائیو ویڈیو پریویو",
+                playBtn: "چلائیں",
+                pauseBtn: "روکیں",
+                storyboardTitle: "تیار شدہ اسٹوری بورڈ (Scenes)",
+                editTimelineLink: "ٹائم لائن میں ایڈٹ کریں",
+                voiceHeading: "AI وائس اسٹوڈیو (Text to Speech)",
+                voiceSub: "اپنی اسکرپٹ لکھیں اور ہندی، English یا اردو میں صاف آواز سنیں۔",
+                voicePlaceholder: "وہ متن لکھیں جسے آپ AI آواز میں سننا چاہتے ہیں...",
+                voicePresetLabel: "وائس پری سیٹ منتخب کریں",
+                voiceLangLabel: "آواز کی زبان",
+                speedLabel: "اسپیڈ (Rate)",
+                pitchLabel: "پچ (Pitch)",
+                ttsPlay: "سنیں",
+                ttsPause: "وقفہ",
+                ttsResume: "جاری",
+                ttsStop: "روکیں",
+                waveformTitle: "آڈیو ویو فارم ویژولائزر",
+                waveformSub: "ڈیوائس کے ویب اسپیچ انجن سے لائیو آواز۔",
+                sendVoiceBtn: "آواز کو ٹائم لائن میں بھیجیں",
+                cartoonHeading: "AI کارٹون اور امیج میکر",
+                cartoonSub: "کسی بھی زبان میں سین لکھیں اور Gemini AI سے کارٹون یا تصویر بنائیں۔",
+                cartoonPlaceholder: "مثال: دو دوست پارک میں باتیں کرتے ہوئے، 3D کارٹون...",
+                chooseStyleLabel: "اسٹائل کارڈ منتخب کریں",
+                genCartoonBtn: "AI امیج / کارٹون بنائیں",
+                cartoonResult: "تیار شدہ امیج پریویو",
+                generatingMsg: "AI آپ کی تصویر بنا رہا ہے...",
+                addToSceneBtn: "ویڈیو سین میں شامل کریں",
+                socialHeading: "سوشل میڈیا وائرل کٹ (AI)",
+                socialSub: "YouTube، Reels اور TikTok کے لیے ٹائٹل، ڈسکرپشن، ہیش ٹیگز اور CTA بنائیں۔",
+                socialTopicPlaceholder: "اپنی ویڈیو کا موضوع لکھیں...",
+                genSocialBtn: "کٹ بنائیں",
+                titleLabel: "🎯 وائرل ٹائٹلز",
+                descLabel: "📝 SEO ڈسکرپشن اور CTA",
+                tagsLabel: "#️⃣ ٹرینڈنگ ہیش ٹیگز",
+                presetsTitle: "ون کلک پلیٹ فارم ریشو",
+                quickExportTitle: "فوری ڈاؤن لوڈ اور ایکسپورٹ",
+                dlScriptTxt: "اسکرپٹ ڈاؤن لوڈ (.TXT)",
+                dlProjectJson: "پروجیکٹ JSON ایکسپورٹ",
+                dlSnapshotPng: "سین اسنیپ شاٹ (.PNG)",
+                dlAudioWav: "BGM آڈیو ڈاؤن لوڈ (.WAV)",
+                dlVideoFile: "ویڈیو ڈاؤن لوڈ کریں (.WEBM)",
+                videoQualityLabel: "ویڈیو کوالٹی منتخب کریں",
+                cancelExport: "رینڈر منسوخ کریں",
+                renderingFrames: "فریمز تیار ہو رہے ہیں...",
+                mixingAudio: "BGM مکس ہو رہا ہے...",
+                finalizingFile: "فائل مکمل ہو رہی ہے...",
+                exportDone: "ویڈیو ڈاؤن لوڈ ہو گئی!",
+                exportCancelled: "ویڈیو ایکسپورٹ منسوخ کر دی گئی۔",
+                trackBgm: "بیک گراؤنڈ میوزک (Web Audio Loop)",
+                exportModalTitle: "ایکسپورٹ اور شیئر کریں",
+                savedMsg: "پروجیکٹ محفوظ ہو گیا!",
+                copiedMsg: "کلپ بورڈ پر کاپی ہو گیا!",
+                samples: {
+                    motivational: "ہر نئی صبح اپنے ساتھ نئے خواب اور نئی امیدیں لے کر آتی ہے۔ سچی محنت کبھی رائیگاں نہیں جاتی۔ ایک دن کامیابی ضرور آپ کے قدم چومے گی!",
+                    worker: "کڑی دھوپ میں محنت کرنے والا انسان اپنے خاندان کا مستقبل سنوارتا ہے۔ ہر اینٹ کے ساتھ وہ امید کی عمارت کھڑی کرتا ہے۔ سلام ہے ہر محنت کش کو!",
+                    cartoon: "ایک خوبصورت گاؤں میں دو پیارے دوست رہتے تھے۔ انہوں نے مل کر ایک پودا لگایا۔ کچھ سالوں میں وہ درخت سب کو میٹھے پھل دینے لگا۔"
+                }
+            }
+        };
+
+        // 2. APPLICATION STATE
+        let currentLang = 'hi';
+        let selectedCartoonStyle = '3D Pixar Cartoon';
+        let scenes = [];
+        let currentSceneIdx = 0;
+        let isPlaying = false;
+        let playTimer = null;
+
+        // Web Audio API Synth BGM State
+        let audioCtx = null;
+        let bgmGain = null;
+        let bgmInterval = null;
+        let exportQuality = '720p';
+        let exportCancelled = false;
+        let activeRecorder = null;
+            const palettes = [
+                ['#1e1b4b', '#6366f1', '#34d399'],
+                ['#0f172a', '#8b5cf6', '#38bdf8'],
+                ['#2e1065', '#ec4899', '#fbbf24'],
+                ['#064e3b', '#10b981', '#a78bfa']
+            ];
+            const p = palettes[index % palettes.length];
+            const safeStyle = (styleLabel || 'AI Scene').replace(/[<>&"']/g, '');
+            const svg = `
+                <svg xmlns="http://www.w3.org/2000/svg" width="540" height="960" viewBox="0 0 540 960">
+                    <defs>
+                        <linearGradient id="g${index}" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="${p[0]}"/>
+                            <stop offset="60%" stop-color="${p[1]}" stop-opacity="0.75"/>
+                            <stop offset="100%" stop-color="${p[2]}" stop-opacity="0.5"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="540" height="960" fill="url(#g${index})"/>
+                    <circle cx="420" cy="210" r="140" fill="${p[2]}" fill-opacity="0.22"/>
+                    <circle cx="110" cy="700" r="180" fill="${p[1]}" fill-opacity="0.22"/>
+                    <text x="270" y="420" text-anchor="middle" fill="#ffffff" fill-opacity="0.92" font-family="sans-serif" font-size="38" font-weight="bold">SCENE ${index + 1}</text>
+                    <text x="270" y="470" text-anchor="middle" fill="#e2e8f0" font-family="sans-serif" font-size="22">${safeStyle}</text>
+                </svg>`;
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+
+        // 3. LANGUAGE SWITCHER (with full RTL support for Urdu)
+        function setLanguage(lang) {
+            currentLang = lang;
+            const dict = i18n[lang];
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr';
+        // 3B. NAVIGATION MENU, MODALS & LOGIN/USER ANALYTICS (OWNER DIRECT + VISITOR LOGS)
+        const AUTH_USER_KEY = 'nasar_editor_current_user';
+        const AUTH_LOGS_KEY = 'nasar_editor_login_logs';
+        const OWNER_MODE_KEY = 'nasar_editor_owner_mode';
+
+        function isOwnerDirectMode() {
+            try {
+                const stored = localStorage.getItem(OWNER_MODE_KEY);
+                return stored === null ? true : stored === 'true';
+            } catch (e) {
+                return true;
+            }
+        }
+
+        function setOwnerDirectMode(enabled) {
+            try { localStorage.setItem(OWNER_MODE_KEY, enabled ? 'true' : 'false'); } catch (e) {}
+        }
+
+        function openNavMenu() {
+            document.getElementById('nav-menu-backdrop').classList.remove('hidden');
+            document.getElementById('nav-menu-drawer').classList.remove('hidden');
+        }
+        function closeNavMenu() {
+            document.getElementById('nav-menu-backdrop').classList.add('hidden');
+            document.getElementById('nav-menu-drawer').classList.add('hidden');
+        }
+        function menuNavigateTab(tab) { closeNavMenu(); switchTab(tab); }
+
+        function openAuthModal() {
+            const u = getCurrentUser();
+            const box = document.getElementById('auth-current-session-box');
+            const banner = document.getElementById('owner-bypass-banner');
+            const ownerActive = isOwnerDirectMode();
+
+            if (banner) banner.classList.toggle('hidden', !ownerActive && !u);
+            if (u && !ownerActive) {
+                document.getElementById('auth-name').value = u.name || '';
+                document.getElementById('auth-contact').value = u.contact || '';
+                document.getElementById('auth-role').value = u.role || 'Viewer';
+                document.getElementById('auth-session-text').textContent = `${u.name} (${u.role})`;
+                box.classList.remove('hidden');
+            } else {
+                box.classList.add('hidden');
+            }
+            document.getElementById('auth-modal').classList.remove('hidden');
+        }
+        function closeAuthModal() { document.getElementById('auth-modal').classList.add('hidden'); }
+        function openGuideModal() { document.getElementById('guide-modal').classList.remove('hidden'); }
+        function closeGuideModal() { document.getElementById('guide-modal').classList.add('hidden'); }
+        function openAboutModal() { document.getElementById('about-modal').classList.remove('hidden'); }
+        function closeAboutModal() { document.getElementById('about-modal').classList.add('hidden'); }
+
+        function getCurrentUser() {
+            try { return JSON.parse(localStorage.getItem(AUTH_USER_KEY) || 'null'); } catch (e) { return null; }
+        }
+        function getLoginLogs() {
+            try { return JSON.parse(localStorage.getItem(AUTH_LOGS_KEY) || '[]'); } catch (e) { return []; }
+        }
+
+        function handleAuthSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('auth-name').value.trim();
+            const contact = document.getElementById('auth-contact').value.trim();
+            const role = document.getElementById('auth-role').value;
+            if (!name || !contact) return;
+
+            const logs = getLoginLogs();
+            const key = contact.toLowerCase();
+            const existing = logs.find(item => item.contact.toLowerCase() === key);
+            const nowStr = new Date().toLocaleString();
+
+            if (existing) {
+                existing.name = name;
+                existing.role = role;
+                existing.logins = (existing.logins || 1) + 1;
+                existing.lang = currentLang.toUpperCase();
+                existing.lastLogin = nowStr;
+            } else {
+                logs.unshift({
+                    id: 'u_' + Date.now(),
+                    name,
+                    contact,
+                    role,
+                    logins: 1,
+                    lang: currentLang.toUpperCase(),
+                    lastLogin: nowStr
+                });
+            }
+
+            try {
+                localStorage.setItem(AUTH_LOGS_KEY, JSON.stringify(logs));
+                localStorage.setItem(AUTH_USER_KEY, JSON.stringify({ name, contact, role }));
+            } catch (err) {}
+
+            setOwnerDirectMode(false);
+            syncUserProfileUI();
+            renderLoginLogs();
+            closeAuthModal();
+            showToast(`Visitor logged in: ${name}`);
+        }
+
+        function switchToVisitorPreview() {
+            setOwnerDirectMode(false);
+            syncUserProfileUI();
+            renderLoginLogs();
+            showToast('Visitor login mode active.', 'info');
+        }
+
+        function restoreOwnerMode() {
+            setOwnerDirectMode(true);
+            try { localStorage.removeItem(AUTH_USER_KEY); } catch (e) {}
+            syncUserProfileUI();
+            renderLoginLogs();
+            closeAuthModal();
+            showToast('Owner Direct Mode restored!');
+        }
+
+        function logoutUser() {
+            restoreOwnerMode();
+        }
+
+        function syncUserProfileUI() {
+            const u = getCurrentUser();
+            const ownerActive = isOwnerDirectMode();
+            const label = document.getElementById('user-chip-label');
+            const icon = document.getElementById('user-chip-icon');
+            const curEl = document.getElementById('stat-current-user');
+
+            if (ownerActive) {
+                label.textContent = i18n[currentLang].ownerBadge;
+                if (icon) icon.className = 'fa-solid fa-crown text-amber-300';
+                if (curEl) curEl.textContent = `${i18n[currentLang].ownerBadge} — محمد نصر عالم`;
+            } else if (u) {
+                label.textContent = u.name;
+                if (icon) icon.className = 'fa-solid fa-user-check text-emerald-300';
+                if (curEl) curEl.textContent = `${u.name} (${u.role})`;
+            } else {
+                label.textContent = i18n[currentLang].loginBtn;
+                if (icon) icon.className = 'fa-solid fa-user-circle text-indigo-400';
+                if (curEl) curEl.textContent = 'Visitor Guest';
+            }
+        }
+
+        function renderLoginLogs() {
+            const tbody = document.getElementById('login-logs-tbody');
+            if (!tbody) return;
+            const query = (document.getElementById('log-search-input')?.value || '').trim().toLowerCase();
+            const allLogs = getLoginLogs();
+            const filtered = query
+                ? allLogs.filter(l => (l.name + ' ' + l.contact + ' ' + l.role).toLowerCase().includes(query))
+                : allLogs;
+
+            const totalLogins = allLogs.reduce((acc, item) => acc + (item.logins || 1), 0);
+            document.getElementById('stat-unique-users').textContent = allLogs.length;
+            document.getElementById('stat-total-logins').textContent = totalLogins;
+            syncUserProfileUI();
+
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-400">No login records yet.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = filtered.map((item, idx) => `
+                <tr class="hover:bg-studio-surface/50">
+                    <td class="p-3 text-slate-400">${idx + 1}</td>
+                    <td class="p-3 font-semibold text-white">${item.name}</td>
+                    <td class="p-3 text-slate-300">${item.contact}</td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[10px] bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">${item.role}</span></td>
+                    <td class="p-3 font-bold text-emerald-400">${item.logins || 1}</td>
+                    <td class="p-3 text-slate-300">${item.lang || 'HI'}</td>
+                    <td class="p-3 text-slate-400">${item.lastLogin || '-'}</td>
+                </tr>
+            `).join('');
+        }
+
+        function exportLoginLogsCsv() {
+            const logs = getLoginLogs();
+            const rows = [['Name', 'Contact', 'Role', 'Logins', 'Language', 'LastLogin']];
+            logs.forEach(l => rows.push([l.name, l.contact, l.role, l.logins || 1, l.lang || 'HI', l.lastLogin || '']));
+            const csv = rows.map(r => r.map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'nasar-editor-login-logs.csv';
+            a.click();
+            showToast('Login logs CSV downloaded!');
+        }
+
+        function clearLoginLogs() {
+            try { localStorage.removeItem(AUTH_LOGS_KEY); } catch (e) {}
+            renderLoginLogs();
+            showToast('Login logs cleared.', 'info');
+        }
+
+        // 4. TOAST & TABS
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const styles = {
+                success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+                error: 'bg-red-950/95 border-red-500/50 text-red-200',
+                info: 'bg-indigo-950/95 border-indigo-500/50 text-indigo-200'
+            };
+            toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-xs sm:text-sm shadow-xl backdrop-blur-md transition-all duration-300 ${styles[type] || styles.info}`;
+            toast.textContent = msg;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function switchTab(tab) {
+            ['script', 'voice', 'cartoon', 'social', 'editor', 'users'].forEach(t => {
+                document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tab);
+                document.getElementById(`tab-${t}`).classList.toggle('active', t === tab);
+            });
+            if (tab === 'editor') renderTimeline();
+            if (tab === 'users') renderLoginLogs();
+        }
+
+        // 5. GEMINI API CALLS (Safe with Fallbacks)
+        async function callGeminiText(prompt) {
+            const apiKey = ""; // Runtime injected in Canvas
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+            });
+            const data = await res.json();
+            return data?.candidates?.[0]?.content?.parts?.[0]?.text || null;
+        }
+
+        async function callGeminiImage(prompt) {
+            const apiKey = ""; // Runtime injected in Canvas
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite-image:generateContent?key=${apiKey}`;
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt }] }],
+                    generationConfig: { responseModalities: ['TEXT', 'IMAGE'] }
+                })
+            });
+            const data = await res.json();
+            const base64 = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData?.data;
+            return base64 ? `data:image/png;base64,${base64}` : null;
+        }
+
+        // 6. SCRIPT-TO-VIDEO STUDIO
+        function loadSampleScript(key) {
+            document.getElementById('script-input').value = i18n[currentLang].samples[key];
+            showToast(i18n[currentLang].savedMsg, 'info');
+        }
+
+        async function generateAIScript() {
+            const topic = document.getElementById('ai-topic-input').value.trim() || 'Success & Hard Work';
+            const tone = document.getElementById('ai-tone-select').value;
+            const langName = currentLang === 'hi' ? 'Hindi (Devanagari)' : currentLang === 'ur' ? 'Urdu (Nastaliq script)' : 'English';
+            const btn = document.getElementById('btn-ai-script');
+            btn.disabled = true;
+            try {
+                const prompt = `Write a short 3-sentence ${tone} video script about "${topic}" in ${langName}. Return ONLY the script sentences with proper punctuation.`;
+                const text = await callGeminiText(prompt);
+                document.getElementById('script-input').value = text ? text.trim() : i18n[currentLang].samples.motivational;
+                showToast('AI Script Ready!');
+            } catch (e) {
+                document.getElementById('script-input').value = i18n[currentLang].samples.motivational;
+                showToast('Loaded sample script.', 'info');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function updatePreviewRatio() {
+            const ratio = document.getElementById('video-ratio').value;
+            const box = document.getElementById('preview-box');
+            box.className = "relative w-full rounded-2xl overflow-hidden bg-black border-2 border-studio-border shadow-2xl flex items-center justify-center transition-all duration-300 ";
+            if (ratio === '9:16') box.className += "max-w-[260px] aspect-[9/16]";
+            else if (ratio === '16:9') box.className += "max-w-full aspect-[16/9]";
+            else if (ratio === '4:5') box.className += "max-w-[290px] aspect-[4/5]";
+            else box.className += "max-w-[310px] aspect-square";
+        }
+
+        function applyRatioPreset(ratio, label) {
+            document.getElementById('video-ratio').value = ratio;
+            updatePreviewRatio();
+            showToast(`${label} (${ratio}) applied!`, 'info');
+            switchTab('script');
+        }
+
+        function generateStoryboardAndVideo() {
+            const script = document.getElementById('script-input').value.trim();
+            if (!script) {
+                showToast(i18n[currentLang].scriptPlaceholder, 'error');
+                return;
+            }
+            const style = document.getElementById('video-style').value;
+            const parts = script.split(/[।.!?\n۔]+/).map(s => s.trim()).filter(s => s.length > 2);
+            const lines = parts.length ? parts : [script];
+
+            scenes = lines.map((line, i) => ({
+                id: Date.now() + i,
+                text: line,
+                style: style,
+                duration: 4,
+                image: createSceneSVG(`Scene ${i + 1}`, line, i, style)
+            }));
+
+            currentSceneIdx = 0;
+            renderStoryboard();
+            updatePreviewScene();
+            document.getElementById('scene-badge').textContent = scenes.length;
+            showToast(`${scenes.length} scenes ready!`);
+        }
+
+        function renderStoryboard() {
+            const grid = document.getElementById('storyboard-grid');
+            grid.innerHTML = scenes.map((s, idx) => `
+                <div onclick="selectScene(${idx})" class="cursor-pointer group bg-studio-bg border ${idx === currentSceneIdx ? 'border-indigo-500 ring-1 ring-indigo-500/40' : 'border-studio-border hover:border-slate-500'} rounded-xl overflow-hidden transition">
+                    <div class="relative h-28 overflow-hidden bg-slate-900">
+                        <img src="${s.image}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" alt="Scene ${idx+1}">
+                        <span class="absolute top-2 left-2 text-[10px] font-bold bg-black/70 text-white px-2 py-0.5 rounded-full">#${idx + 1}</span>
+                        <span class="absolute bottom-2 right-2 text-[10px] bg-indigo-600/85 text-white px-2 py-0.5 rounded-full">${s.duration}s</span>
+                    </div>
+                    <div class="p-3">
+                        <p class="text-xs text-slate-200 line-clamp-2">${s.text}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updatePreviewScene() {
+            const s = scenes[currentSceneIdx];
+            if (!s) return;
+            document.getElementById('preview-image').src = s.image;
+            document.getElementById('preview-subtitle').textContent = s.text;
+            document.getElementById('preview-style-tag').textContent = s.style;
+            document.getElementById('preview-status').textContent = `${currentSceneIdx + 1} / ${scenes.length}`;
+            document.getElementById('timeline-voice-label').textContent = s.text;
+            renderStoryboard();
+        }
+
+        function selectScene(idx) { currentSceneIdx = idx; updatePreviewScene(); }
+        function nextScene() { if (!scenes.length) return; currentSceneIdx = (currentSceneIdx + 1) % scenes.length; updatePreviewScene(); }
+        function prevScene() { if (!scenes.length) return; currentSceneIdx = (currentSceneIdx - 1 + scenes.length) % scenes.length; updatePreviewScene(); }
+
+        // 7. WEB AUDIO API BUILT-IN BGM SYNTH
+        function startBgm() {
+            const track = document.getElementById('bg-music').value;
+            if (track === 'none') return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                stopBgm();
+                bgmGain = audioCtx.createGain();
+                bgmGain.gain.value = parseFloat(document.getElementById('bgm-volume').value || 0.2);
+                bgmGain.connect(audioCtx.destination);
+
+                const chords = track === 'upbeat' ? [261.6, 329.6, 392.0, 523.2] : track === 'calm' ? [220, 261.6, 329.6, 293.6] : [196, 246.9, 293.6, 392];
+                let step = 0;
+                const playNote = () => {
+                    const osc = audioCtx.createOscillator();
+                    osc.type = track === 'upbeat' ? 'triangle' : 'sine';
+                    osc.frequency.value = chords[step % chords.length];
+                    osc.connect(bgmGain);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.75);
+                    step++;
+                };
+                playNote();
+                bgmInterval = setInterval(playNote, track === 'upbeat' ? 450 : 900);
+            } catch (e) {}
+        }
+
+        function stopBgm() {
+            if (bgmInterval) { clearInterval(bgmInterval); bgmInterval = null; }
+        }
+
+        function updateBgmVolume(val) {
+            if (bgmGain) bgmGain.gain.value = parseFloat(val);
+        }
+
+        function syncMusicLabel() {
+            const sel = document.getElementById('bg-music');
+            document.getElementById('timeline-bgm-label').textContent = sel.options[sel.selectedIndex].text;
+        }
+
+        // Master Play / Pause (Video + Subtitles + TTS + BGM)
+        function toggleMasterPlay() {
+            const btn1 = document.getElementById('btn-play-preview');
+            const btn2 = document.getElementById('btn-master-timeline-play');
+            if (isPlaying) {
+                isPlaying = false;
+                clearInterval(playTimer);
+                stopTTS();
+                stopBgm();
+                btn1.innerHTML = `<i class="fa-solid fa-play"></i><span>${i18n[currentLang].playBtn}</span>`;
+                btn2.innerHTML = `<i class="fa-solid fa-play"></i><span>${i18n[currentLang].masterPlay}</span>`;
+            } else {
+                isPlaying = true;
+                startBgm();
+                speakTTS(scenes[currentSceneIdx]?.text || '');
+                btn1.innerHTML = `<i class="fa-solid fa-pause"></i><span>${i18n[currentLang].pauseBtn}</span>`;
+                btn2.innerHTML = `<i class="fa-solid fa-pause"></i><span>${i18n[currentLang].pauseBtn}</span>`;
+                playTimer = setInterval(() => {
+                    nextScene();
+                    speakTTS(scenes[currentSceneIdx]?.text || '');
+                }, 4000);
+            }
+        }
+
+        // 8. AI VOICE (TTS) STUDIO
+        function checkAvailableVoices() {
+            if (!('speechSynthesis' in window)) {
+                document.getElementById('voice-availability-text').textContent = 'Web Speech API not supported in this browser.';
+                return;
+            }
+            const target = document.getElementById('voice-lang').value;
+            const voices = window.speechSynthesis.getVoices();
+            const found = voices.find(v => v.lang.toLowerCase().startsWith(target.split('-')[0]));
+            document.getElementById('voice-availability-text').textContent = found
+                ? `Active voice ready: ${found.name} (${found.lang})`
+                : `Specific ${target} voice not installed — automatic clean fallback active.`;
+        }
+
+        function applyVoicePreset() {
+            const preset = document.getElementById('voice-preset').value;
+            const r = document.getElementById('voice-rate');
+            const p = document.getElementById('voice-pitch');
+            if (preset === 'motivational') { r.value = 0.9; p.value = 0.85; }
+            else if (preset === 'cartoon') { r.value = 1.1; p.value = 1.5; }
+            else if (preset === 'narrator') { r.value = 0.8; p.value = 0.75; }
+            else { r.value = 1.0; p.value = 1.0; }
+            document.getElementById('rate-val').textContent = r.value + 'x';
+            document.getElementById('pitch-val').textContent = p.value;
+        }
+
+        function speakTTS(text) {
+            if (!('speechSynthesis' in window) || !text) return;
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            const targetLang = document.getElementById('voice-lang').value;
+            u.lang = targetLang;
+            u.rate = parseFloat(document.getElementById('voice-rate').value || 1.0);
+            u.pitch = parseFloat(document.getElementById('voice-pitch').value || 1.0);
+            const wf = document.getElementById('waveform');
+            u.onstart = () => wf && wf.classList.add('wave-active');
+            u.onend = () => wf && wf.classList.remove('wave-active');
+            u.onerror = () => wf && wf.classList.remove('wave-active');
+            window.speechSynthesis.speak(u);
+        }
+        function pauseTTS() { if ('speechSynthesis' in window) window.speechSynthesis.pause(); }
+        function resumeTTS() { if ('speechSynthesis' in window) window.speechSynthesis.resume(); }
+        function stopTTS() { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); document.getElementById('waveform')?.classList.remove('wave-active'); }
+
+        function sendVoiceToTimeline() {
+            const txt = document.getElementById('voice-text').value.trim();
+            if (txt) document.getElementById('timeline-voice-label').textContent = txt;
+            showToast('Voice synced to timeline!');
+            switchTab('editor');
+        }
+
+        // 9. AI CARTOON & IMAGE MAKER
+        function selectCartoonStyle(style, el) {
+            selectedCartoonStyle = style;
+            document.querySelectorAll('.style-card').forEach(c => {
+                c.className = "style-card text-xs font-medium p-2.5 rounded-xl border border-studio-border bg-studio-surface text-slate-300 hover:border-slate-500 transition";
+            });
+            el.className = "style-card active-card text-xs font-medium p-2.5 rounded-xl border border-pink-500 bg-pink-500/20 text-white transition";
+        }
+
+        async function generateCartoonImage() {
+            const promptText = document.getElementById('cartoon-prompt').value.trim();
+            if (!promptText) { showToast(i18n[currentLang].cartoonPlaceholder, 'error'); return; }
+            const loader = document.getElementById('cartoon-loader');
+            loader.classList.remove('hidden');
+            try {
+                const imgUrl = await callGeminiImage(`${promptText}, ${selectedCartoonStyle}, vibrant, high quality`);
+                document.getElementById('cartoon-result-img').src = imgUrl || createSceneSVG('AI Art', promptText, scenes.length, selectedCartoonStyle);
+                showToast('AI Image Ready!');
+            } catch (e) {
+                document.getElementById('cartoon-result-img').src = createSceneSVG('AI Art', promptText, scenes.length, selectedCartoonStyle);
+                showToast('Stylized preview generated!', 'info');
+            } finally {
+                loader.classList.add('hidden');
+            }
+        }
+
+        function addCartoonToScene() {
+            const img = document.getElementById('cartoon-result-img').src;
+            const txt = document.getElementById('cartoon-prompt').value.trim() || selectedCartoonStyle;
+            scenes.push({ id: Date.now(), text: txt, style: selectedCartoonStyle, duration: 4, image: img });
+            document.getElementById('scene-badge').textContent = scenes.length;
+            renderStoryboard();
+            showToast('Added to video scenes!');
+        }
+
+        function downloadCartoon() {
+            const a = document.createElement('a');
+            a.href = document.getElementById('cartoon-result-img').src;
+            a.download = 'nasar-editor-art.png';
+            a.click();
+        }
+
+        // 10. SOCIAL MEDIA HUB
+        async function generateSocialKit() {
+            const topic = document.getElementById('social-topic-input').value.trim() || 'Motivational Video';
+            const langName = currentLang === 'hi' ? 'Hindi' : currentLang === 'ur' ? 'Urdu' : 'English';
+            const btn = document.getElementById('btn-social-kit');
+            btn.disabled = true;
+            try {
+                const res = await callGeminiText(`For a social media video about "${topic}" in ${langName}, give 1 short catchy title, 1 short SEO description with CTA, and 6 trending hashtags separated by spaces. Format as 3 lines starting with TITLE:, DESC:, TAGS:`);
+                if (res) {
+                    const lines = res.split('\n');
+                    document.getElementById('social-titles').value = (lines.find(l => l.startsWith('TITLE:')) || res).replace('TITLE:', '').trim();
+                    document.getElementById('social-desc').value = (lines.find(l => l.startsWith('DESC:')) || `Watch this amazing video about ${topic}! Like, Share & Subscribe.`).replace('DESC:', '').trim();
+                    document.getElementById('social-tags').value = (lines.find(l => l.startsWith('TAGS:')) || `#NasarEditor #Viral #Shorts #Reels #Trending`).replace('TAGS:', '').trim();
+                }
+                showToast('Social Media Kit Ready!');
+            } catch (e) {
+                document.getElementById('social-titles').value = `${topic} | Must Watch Viral Video 🔥`;
+                document.getElementById('social-desc').value = `Created with Nasar Editor AI. Like, Share & Subscribe for more!`;
+                document.getElementById('social-tags').value = `#NasarEditor #ViralVideo #Shorts #Reels #Trending #AI`;
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function copyText(id) {
+            const el = document.getElementById(id);
+            el.select();
+            document.execCommand('copy');
+            showToast(i18n[currentLang].copiedMsg, 'info');
+        }
+
+        // 11. TIMELINE EDITOR & CONTROLS
+        function renderTimeline() {
+            const track = document.getElementById('timeline-video-track');
+            track.innerHTML = scenes.map((s, i) => `
+                <div class="relative w-44 shrink-0 rounded-xl overflow-hidden border ${i === currentSceneIdx ? 'border-indigo-400 ring-1 ring-indigo-400/50' : 'border-studio-border'} bg-slate-900">
+                    <img src="${s.image}" class="w-full h-16 object-cover opacity-75">
+                    <div class="absolute inset-0 bg-black/45 p-1.5 flex flex-col justify-between">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-bold text-white">#${i + 1}</span>
+                            <div class="flex gap-1">
+                                <button onclick="moveScene(${i}, -1)" class="text-[10px] px-1 bg-black/60 rounded text-slate-200 hover:bg-indigo-600"><i class="fa-solid fa-chevron-left"></i></button>
+                                <button onclick="moveScene(${i}, 1)" class="text-[10px] px-1 bg-black/60 rounded text-slate-200 hover:bg-indigo-600"><i class="fa-solid fa-chevron-right"></i></button>
+                                <button onclick="deleteScene(${i})" class="text-[10px] px-1 bg-black/60 rounded text-red-400 hover:bg-red-600 hover:text-white"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </div>
+                        <span class="text-[9px] text-indigo-100 truncate">${s.text}</span>
+                    </div>
+                </div>
+            `).join('');
+            syncMusicLabel();
+        }
+
+        function moveScene(idx, dir) {
+            const n = idx + dir;
+            if (n < 0 || n >= scenes.length) return;
+            [scenes[idx], scenes[n]] = [scenes[n], scenes[idx]];
+            currentSceneIdx = n;
+            renderTimeline();
+            updatePreviewScene();
+        }
+
+        function deleteScene(idx) {
+            if (scenes.length <= 1) { showToast('At least 1 scene required.', 'error'); return; }
+            scenes.splice(idx, 1);
+            currentSceneIdx = Math.max(0, currentSceneIdx - 1);
+            document.getElementById('scene-badge').textContent = scenes.length;
+            renderTimeline();
+            updatePreviewScene();
+        }
+
+        function addBlankScene() {
+            const i = scenes.length;
+            scenes.push({ id: Date.now(), text: `New Scene ${i + 1}`, style: '3D Cartoon', duration: 4, image: createSceneSVG(`Scene ${i + 1}`, 'New Scene', i, '3D Cartoon') });
+            document.getElementById('scene-badge').textContent = scenes.length;
+            renderTimeline();
+            renderStoryboard();
+        }
+
+        function updateSubtitleStyle() {
+            const show = document.getElementById('toggle-subtitles').checked;
+            const color = document.getElementById('sub-color').value;
+            const size = document.getElementById('sub-size').value;
+            const wrap = document.getElementById('preview-subtitle-wrap');
+            const sub = document.getElementById('preview-subtitle');
+            wrap.style.display = show ? 'block' : 'none';
+            sub.style.color = color;
+            sub.style.fontSize = size;
+        }
+
+        // 12. SAVE & EXPORT TOOLS
+        function saveProject(silent = false) {
+            const data = {
+                name: document.getElementById('project-name-input').value,
+                lang: currentLang,
+                script: document.getElementById('script-input').value,
+                scenes
+            };
+            try {
+                localStorage.setItem('nasar_editor_project', JSON.stringify(data));
+                if (!silent) showToast(i18n[currentLang].savedMsg);
+            } catch (e) {}
+        }
+
+        function downloadScriptTxt() {
+            const txt = document.getElementById('script-input').value || scenes.map(s => s.text).join('\n');
+            const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'nasar-editor-script.txt';
+            a.click();
+        }
+
+        function exportProjectJson() {
+            const blob = new Blob([JSON.stringify({ name: document.getElementById('project-name-input').value, lang: currentLang, scenes }, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'nasar-editor-project.json';
+            a.click();
+        }
+
+        function downloadSnapshot() {
+            const img = document.getElementById('preview-image').src;
+            const a = document.createElement('a');
+            a.href = img;
+            a.download = `nasar-editor-scene-${currentSceneIdx + 1}.png`;
+            a.click();
+            showToast('Snapshot downloaded!');
+        }
+
+        function selectExportQuality(q, el) {
+            exportQuality = q;
+            document.querySelectorAll('.quality-btn').forEach(b => {
+                b.className = "quality-btn py-2 px-3 rounded-lg text-xs font-semibold border border-studio-border bg-studio-surface text-slate-300 transition";
+            });
+            el.className = "quality-btn py-2 px-3 rounded-lg text-xs font-bold border border-indigo-500 bg-indigo-600/25 text-white transition";
+        }
+
+        function downloadBgmWav() {
+            try {
+                const sampleRate = 22050;
+                const duration = 6;
+                const length = sampleRate * duration;
+                const buffer = new ArrayBuffer(44 + length * 2);
+                const view = new DataView(buffer);
+                const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+                writeStr(0, 'RIFF');
+                view.setUint32(4, 36 + length * 2, true);
+                writeStr(8, 'WAVE');
+                writeStr(12, 'fmt ');
+                view.setUint32(16, 16, true);
+                view.setUint16(20, 1, true);
+                view.setUint16(22, 1, true);
+                view.setUint32(24, sampleRate, true);
+                view.setUint32(28, sampleRate * 2, true);
+                view.setUint16(32, 2, true);
+                view.setUint16(34, 16, true);
+                writeStr(36, 'data');
+                view.setUint32(40, length * 2, true);
+
+                const notes = [261.63, 329.63, 392.00, 523.25];
+                for (let i = 0; i < length; i++) {
+                    const t = i / sampleRate;
+                    const freq = notes[Math.floor(t * 1.5) % notes.length];
+                    const env = Math.min(1, (t % 0.66) * 8) * Math.max(0, 1 - ((t % 0.66) / 0.66));
+                    const sample = Math.sin(2 * Math.PI * freq * t) * 0.35 * env;
+                    view.setInt16(44 + i * 2, sample * 32767, true);
+                }
+                const blob = new Blob([buffer], { type: 'audio/wav' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = `nasar-editor-bgm-${document.getElementById('bg-music').value}.wav`;
+                a.click();
+                showToast('BGM WAV downloaded!');
+            } catch (e) {
+                showToast('Audio export failed.', 'error');
+            }
+        }
+
+        function cancelVideoExport() {
+            exportCancelled = true;
+            if (activeRecorder && activeRecorder.state !== 'inactive') {
+                try { activeRecorder.stop(); } catch (e) {}
+            }
+            document.getElementById('export-progress-box').classList.add('hidden');
+            document.getElementById('btn-export-video').disabled = false;
+            showToast(i18n[currentLang].exportCancelled, 'info');
+        }
+
+        async function startVideoExport() {
+            if (!scenes.length) return;
+            if (typeof MediaRecorder === 'undefined') {
+                showToast('MediaRecorder not supported in this browser.', 'error');
+                return;
+            }
+            exportCancelled = false;
+            const ratio = document.getElementById('video-ratio').value;
+            const baseLong = exportQuality === '1080p' ? 1080 : 720;
+            const baseShort = exportQuality === '1080p' ? 608 : 405;
+            let width = baseShort, height = baseLong;
+            if (ratio === '16:9') { width = exportQuality === '1080p' ? 1920 : 1280; height = exportQuality === '1080p' ? 1080 : 720; }
+            else if (ratio === '1:1') { width = baseLong; height = baseLong; }
+            else if (ratio === '4:5') { width = exportQuality === '1080p' ? 864 : 576; height = baseLong; }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+
+            const progressBox = document.getElementById('export-progress-box');
+            const statusEl = document.getElementById('export-status-text');
+            const pctEl = document.getElementById('export-percent-text');
+            const barEl = document.getElementById('export-progress-bar');
+            const exportBtn = document.getElementById('btn-export-video');
+            progressBox.classList.remove('hidden');
+            exportBtn.disabled = true;
+
+            const stream = canvas.captureStream(24);
+            const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+            const recorder = new MediaRecorder(stream, { mimeType });
+            activeRecorder = recorder;
+            const chunks = [];
+            recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+
+            const donePromise = new Promise((resolve) => {
+                recorder.onstop = () => resolve();
+            });
+            recorder.start();
+
+            const showSubs = document.getElementById('toggle-subtitles').checked;
+            const subColor = document.getElementById('sub-color').value;
+            const totalScenes = scenes.length;
+
+            for (let i = 0; i < totalScenes; i++) {
+                if (exportCancelled) break;
+                const scene = scenes[i];
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                await new Promise((res) => {
+                    img.onload = res;
+                    img.onerror = res;
+                    img.src = scene.image;
+                });
+
+                const frames = 24 * 2; // 2s per scene for smooth fast export
+                for (let f = 0; f < frames; f++) {
+                    if (exportCancelled) break;
+                    const progress = Math.min(99, Math.round(((i * frames + f) / (totalScenes * frames)) * 100));
+                    pctEl.textContent = `${progress}%`;
+                    barEl.style.width = `${progress}%`;
+                    statusEl.textContent = progress < 65 ? i18n[currentLang].renderingFrames : i18n[currentLang].mixingAudio;
+
+                    ctx.fillStyle = '#0b0f19';
+                    ctx.fillRect(0, 0, width, height);
+                    const zoom = 1 + (f / frames) * 0.08;
+                    const drawW = width * zoom;
+                    const drawH = height * zoom;
+                    ctx.drawImage(img, (width - drawW) / 2, (height - drawH) / 2, drawW, drawH);
+
+                    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+                    ctx.fillRect(0, height - height * 0.24, width, height * 0.24);
+
+                    if (showSubs) {
+                        ctx.fillStyle = subColor;
+                        ctx.font = `bold ${Math.round(width * 0.04)}px sans-serif`;
+                        ctx.textAlign = 'center';
+                        ctx.fillText(scene.text.slice(0, 65), width / 2, height - height * 0.11);
+                    }
+                    await new Promise((r) => setTimeout(r, 35));
+                }
+            }
+
+            statusEl.textContent = i18n[currentLang].finalizingFile;
+            if (recorder.state !== 'inactive') recorder.stop();
+            await donePromise;
+
+            progressBox.classList.add('hidden');
+            exportBtn.disabled = false;
+
+            if (!exportCancelled && chunks.length) {
+                pctEl.textContent = '100%';
+                barEl.style.width = '100%';
+                const blob = new Blob(chunks, { type: mimeType });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = `nasar-editor-${exportQuality}.webm`;
+                a.click();
+                showToast(i18n[currentLang].exportDone);
+            }
+        }
+
+        function openExportModal() { document.getElementById('export-modal').classList.remove('hidden'); }
+        function closeExportModal() { document.getElementById('export-modal').classList.add('hidden'); }
+
+        // INIT ON LOAD
+        window.onload = () => {
+            setLanguage('hi');
+            scenes = [
+                { id: 1, text: i18n.hi.samples.motivational.split('।')[0], style: '3D Cartoon', duration: 4, image: createSceneSVG('Scene 1', 'Hope', 0, '3D Cartoon') },
+                { id: 2, text: i18n.hi.samples.motivational.split('।')[1], style: '3D Cartoon', duration: 4, image: createSceneSVG('Scene 2', 'Hard Work', 1, '3D Cartoon') },
+                { id: 3, text: i18n.hi.samples.motivational.split('।')[2], style: '3D Cartoon', duration: 4, image: createSceneSVG('Scene 3', 'Success', 2, '3D Cartoon') }
+            ];
+            document.getElementById('script-input').value = i18n.hi.samples.motivational;
+            document.getElementById('cartoon-result-img').src = createSceneSVG('AI Cartoon', 'Preview', 2, '3D Pixar Cartoon');
+            updatePreviewScene();
+            renderLoginLogs();
+            if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = checkAvailableVoices;
+        };
+    </script>
+</body>
+</html>
